@@ -8,6 +8,17 @@ Aura 是自托管的 Web 应用导航页。一个 Go 程序包含界面、图标
 - 每个入口可设内外网地址。自动模式按直接连接的来源 IP 匹配 CIDR。内网优先内网地址，缺失时用外网地址。外网只用外网地址。手动选择只改变目标地址，不能用作访问控制。
 - 内置单管理员登录、浏览器本地加密账号绑定，支持直接打开、辅助填写和自动提交。
 
+## 产品截图
+
+![Aura 桌面首页，按常用和分组浏览应用](docs/screenshots/desktop.jpg)
+
+<p align="center">
+  <img src="docs/screenshots/library.jpg" width="65%" alt="应用图标库，按软件名、别名或分类查找图标">
+  <img src="docs/screenshots/mobile.jpg" width="30%" alt="手机首页，同一组应用自动调整为四列">
+</p>
+
+截图使用示例应用。首次启动后可在「管理应用」中添加自己的入口。
+
 ## 二进制运行
 
 从 Release 下载适合系统的文件及 SHA256SUMS。Linux、macOS 提供 amd64 和 arm64，Windows 提供 amd64。以 Linux x86-64 为例，在下载目录执行
@@ -49,9 +60,10 @@ chmod +x aura-linux-amd64
 
 ## 容器
 
-私有包需要有读取权限的账号先登录 ghcr.io。示例只发布本机端口，使用持久卷。镜像以 UID/GID 65532 运行，绑定宿主机目录时需给该账号写权限。
+[Aura 容器镜像](https://github.com/users/qiwolf/packages/container/package/aura) 可免登录拉取。使用 `0.2.2` 固定版本，或用 `latest` 获取最新发行版。示例只发布本机端口，使用持久卷。镜像以 UID/GID 65532 运行，绑定宿主机目录时需给该账号写权限。
 
 ```sh
+docker pull ghcr.io/qiwolf/aura:0.2.2
 docker run -d --name aura --restart unless-stopped \
   -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.2.2
 ```
