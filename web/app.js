@@ -54,7 +54,12 @@ async function api(path='/api/catalog', method='GET', data) {
     logout.title='退出 Aura（已打开的应用仍需单独退出）'
     logout.setAttribute('aria-label','退出 Aura')
     logout.innerHTML='<svg viewBox="0 0 24 24" width="19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg>'
-    $('header button').after(logout)
+    const account=button('',adminSettings)
+    account.id='account'
+    account.title='账号管理'
+    account.setAttribute('aria-label','账号管理')
+    account.innerHTML='<svg width="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0116 0v1" stroke-linecap="round"/></svg>'
+    $('header button').after(account,logout)
   }
   if (!response.ok) throw new Error(await response.text() || '请求失败')
   return response.json()
@@ -157,9 +162,135 @@ const artwork = new Map([
     <path d="M17 11.5a12.5 12.5 0 0 1 12.5 12.5" stroke="#d6c3ff"/>
     </g>`]
 ])
+async function adminSettings() {
+  try {
+    const admin=await api('/api/admin')
+    const user=field('管理员账号','username',admin.username)
+    const old=field('当前密码','currentPassword','','password')
+    const next=field('新密码','newPassword','','password')
+    const again=field('确认新密码','confirm','','password')
+    user.input.required=old.input.required=true
+    user.input.autocomplete='username'
+    old.input.autocomplete='current-password'
+    next.input.autocomplete=again.input.autocomplete='new-password'
+    next.input.placeholder='至少 12 个字符，仅改账号时留空'
+    const note=el('p','保存后所有设备都需重新登录 Aura。浏览器密码库的主密码保持不变。','account-note')
+    form('账号管理',[user.label,old.label,next.label,again.label,note],async()=>{
+      if(next.input.value!==again.input.value)return report(new Error('两次输入的新密码不一致'))
+      if(user.input.value.trim()===admin.username&&!next.input.value)return report(new Error('请修改账号或填写新密码'))
+      const submit=old.input.form.querySelector('[type=submit]')
+      submit.disabled=true
+      try {
+        await api('/api/admin','PUT',{username:user.input.value.trim(),currentPassword:old.input.value,newPassword:next.input.value})
+        location.replace('/login')
+      } catch(err) {
+        if(submit.isConnected){submit.disabled=false;report(err)}
+      }
+    })
+    const back=user.input.form.querySelector('button')
+    back.textContent='取消'
+    back.onclick=()=>dialog.close()
+  } catch(err){report(err)}
+}
+
+let brandRequest, gradientId=0
+const brands=new Map()
+function loadBrands(){
+  if(!brandRequest)brandRequest=new Promise((resolve,reject)=>{
+    const script=el('script')
+    script.src='/brands.js'
+    script.onload=()=>{
+      for(const entry of brandIcons)brands.set(entry.id,entry)
+      resolve()
+    }
+    script.onerror=()=>{brandRequest=null;script.remove();reject(new Error('图标库未能加载，请重试'))}
+    document.head.append(script)
+  })
+  return brandRequest
+}
+function paintBrand(box,entry){
+  if(!entry)return
+  const vector=(tag,attrs)=>{
+    const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value)
+    return n
+  }
+  const svg=vector('svg',{viewBox:'-1 -1 26 26'})
+  const id='light-'+(++gradientId)
+  const gradient=vector('linearGradient',{id,x1:'20%',x2:'80%',y1:'0%',y2:'100%'})
+  const rgb=entry.color.slice(1).match(/../g).map(v=>parseInt(v,16))
+  const tint=(target,t)=>'rgb('+rgb.map((v,i)=>Math.round(v*(1-t)+target[i]*t)).join(',')+')'
+  for(const [offset,color] of [['0%',tint([255,255,255],.83)],['47%',tint([255,255,255],.24)],['100%',tint([145,124,255],.32)]]){
+    gradient.append(vector('stop',{offset,'stop-color':color}))
+  }
+  svg.append(gradient,vector('path',{d:entry.path,fill:'url(#'+id+')'}))
+  box.style.setProperty('--c',entry.color+'72')
+  box.replaceChildren(svg)
+}
+function iconName(id){
+  if(!id)return '名称首字'
+  if(id.startsWith('site-'))return '网站图标'
+  return brands.get(id)?.name||auraIcons.get(id)?.[0]||id
+}
+async function iconLibrary(selected,name,onSelect){
+  const pane=el('dialog',null,'library')
+  pane.setAttribute('aria-label','应用图标库')
+  const heading=el('h3','应用图标库')
+  const close=button('×',()=>pane.close())
+  close.setAttribute('aria-label','关闭图标库')
+  heading.append(close)
+  const field=el('input')
+  field.id='iconSearch'
+  field.placeholder='搜索软件名或别名'
+  field.setAttribute('aria-label','搜索图标')
+  const category=el('select')
+  category.setAttribute('aria-label','图标分类')
+  const stats=el('small','正在加载…')
+  stats.setAttribute('role','status')
+  const grid=el('div',null,'icon-grid')
+  pane.append(heading,row(field,category),stats,grid)
+  document.body.append(pane)
+  pane.onclose=()=>pane.remove()
+  pane.showModal()
+  field.focus()
+  let warning=''
+  try{await loadBrands()}catch(err){warning=err.message+' · '}
+  if(!pane.open)return
+  const extras=[...new Set(['',...auraIcons.keys(),...Object.keys(shapes),...catalog.icons,selected])].filter(id=>!brands.has(id))
+  const entries=[...brands.values(),...extras.map(id=>({id,name:iconName(id),category:id.startsWith('site-')?'网站提取':'基础图标'}))]
+  category.add(new Option('全部分类',''))
+  for(const group of new Set(entries.map(item=>item.category)))category.add(new Option(group,group))
+  function render(){
+    const term=clean(field.value)
+    const list=entries.filter(item=>(!category.value||item.category===category.value)&&
+      clean([item.name,item.aliases,item.id,item.category].join(' ')).includes(term))
+    stats.textContent=warning+(list.length?'共 '+list.length+' 个图标':'没有匹配项，请更换关键词或分类')
+    grid.replaceChildren(...list.map(item=>{
+      const pick=button('',()=>{onSelect(item.id);pane.close()})
+      pick.title=item.name
+      pick.setAttribute('aria-pressed',String(selected===item.id))
+      if(brands.has(item.id))pick.dataset.brand=item.id
+      pick.append(symbol({name:name||'A',icon:item.id}),el('span',item.name))
+      return pick
+    }))
+    grid.scrollTop=0
+  }
+  field.oninput=category.onchange=render
+  field.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing&&grid.childElementCount===1)grid.firstElementChild.click()
+  }
+  render()
+}
+
 function symbol(app) {
   const box = el('b')
   box.setAttribute('aria-hidden','true')
+  if(app.icon?.startsWith('brand-')){
+    box.textContent=Array.from(app.name.trim()||'A')[0]
+    if(brands.has(app.icon))paintBrand(box,brands.get(app.icon))
+    else loadBrands().then(()=>paintBrand(box,brands.get(app.icon))).catch(()=>{})
+    return box
+  }
   const palette = auraIcons.get(app.icon)
   if (artwork.has(app.icon)) {
     // Static artwork only. User input never enters SVG markup.
@@ -403,10 +534,14 @@ function edit(app={}) {
   const lan=field('内网地址','lan',app.lan,'url'), wan=field('外网地址','wan',app.wan,'url')
   const login=loginSettings(app,lan,wan)
   const description=field('用途','description',app.description), favorite=field('常用应用','favorite',app.favorite,'checkbox')
-  const icon=field('图标','icon','','select')
-  icon.input.append(new Option('名称首字',''))
-  for(const id of new Set([...auraIcons.keys(),...Object.keys(shapes),...(catalog.icons||[]),app.icon])) if(id)icon.input.append(new Option(auraIcons.get(id)?.[0] || id,id))
-  icon.input.value=app.icon||''
+  const icon=field('图标','icon',app.icon||'','hidden')
+  const choose=button('选择图标',()=>iconLibrary(icon.input.value,name.input.value,id=>{
+    icon.input.value=id
+    update()
+  }))
+  choose.id='chooseIcon'
+  const summary=el('div',null,'icon-info')
+  summary.append(el('strong','应用图标'),el('small'))
   const preview=()=>symbol({name:name.input.value,icon:icon.input.value})
   const extract=button('提取图标',async()=>{
     const url=catalog.network==='内网'?lan.input.value||wan.input.value:wan.input.value||lan.input.value
@@ -415,20 +550,26 @@ function edit(app={}) {
     $('.error').textContent=''
     try {
       const result=await api('/api/icon','POST',{url})
-      icon.input.append(new Option('网站图标',result.icon))
+      if(!catalog.icons.includes(result.icon))catalog.icons.push(result.icon)
       icon.input.value=result.icon
       update()
     } catch(err) {if(extract.isConnected)report(err)}
     finally {extract.disabled=false;extract.textContent='提取图标'}
   })
-  const icons=row(preview(),icon.label,extract)
+  const icons=row(preview(),summary,choose,extract)
+  icons.append(icon.input)
   icons.classList.add('iconRow')
-  function update(){icons.firstElementChild.replaceWith(preview())}
+  function update(){
+    icons.firstElementChild.replaceWith(preview())
+    summary.lastElementChild.textContent=iconName(icon.input.value)
+  }
+  update()
+  if(icon.input.value.startsWith('brand-'))loadBrands().then(update).catch(()=>{})
   icon.input.onchange=name.input.oninput=update
   const remove=app.id && button('删除',()=>{
     if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)})
   },'danger')
-  form(app.id?'编辑应用':'添加应用',[row(name.label,group.label),suggestions,lan.label,wan.label,login.panel,description.label,icons,favorite.label],()=>{
+  form(app.id?'编辑应用':'添加应用',[icons,row(name.label,group.label),suggestions,lan.label,wan.label,login.panel,description.label,favorite.label],()=>{
     if(extract.disabled)return report(new Error('请等待图标提取完成'))
     const value={...app,id:app.id || 'app-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join(''),favorite:favorite.input.checked}
     for(const {input} of [name,group,lan,wan,description,icon,login.method,login.profile])value[input.name]=input.value.trim()

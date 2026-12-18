@@ -45,10 +45,31 @@ jobs:
         run: |
           docker build --tag aura:test .
           docker run --name aura-test -d -p 127.0.0.1:18767:18767 aura:test
-          trap 'docker logs aura-test; docker rm -f aura-test' EXIT
-          curl --fail --retry 5 --retry-all-errors http://127.0.0.1:18767/api/catalog -o /dev/null
-          curl --fail http://127.0.0.1:18767/aura-extension.zip -o "$RUNNER_TEMP/bundle.zip"
-          unzip -t "$RUNNER_TEMP/bundle.zip"
+          trap 'docker rm -f aura-test' EXIT
+          base=http://127.0.0.1:18767
+          curl --fail --retry 5 --retry-all-errors "$base/setup" -o /dev/null
+          python3 - <<'PY'
+          import http.client, re, secrets, subprocess, urllib.parse, io, zipfile
+          def send(path, body=None, cookie=''):
+              c = http.client.HTTPConnection('127.0.0.1',18767,timeout=10)
+              c.request('POST' if body else 'GET',path,urllib.parse.urlencode(body) if body else None,
+                        {'Cookie':cookie,'Origin':'http://127.0.0.1:18767','Content-Type':'application/x-www-form-urlencoded'})
+              r=c.getresponse()
+              data=r.read()
+              return r.status, data, '; '.join(v.split(';')[0] for k,v in r.getheaders() if k.lower()=='set-cookie')
+          log=subprocess.check_output(['docker','logs','aura-test'],stderr=subprocess.STDOUT).decode()
+          code=re.search(r'Aura setup code: (\S+)',log)[1]
+          pw=secrets.token_urlsafe(24)
+          assert send('/api/catalog')[0]==401
+          for path in ['/setup','/login']:
+              _,html,cookie=send(path)
+              csrf=re.search(r'name="csrf" value="([^"]+)"',html.decode())[1]
+              status,_,cookie=send(path,dict(username='demo',password=pw,csrf=csrf,code=code,confirm=pw),cookie)
+              assert status==303
+          assert send('/api/catalog',cookie=cookie)[0]==200
+          status,data,_=send('/aura-extension.zip',cookie=cookie)
+          assert status==200 and zipfile.ZipFile(io.BytesIO(data)).testzip() is None
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: aura

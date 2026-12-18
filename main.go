@@ -310,7 +310,7 @@ func (s *server) handler() http.Handler {
 		if path == "/" {
 			path = "/index.html"
 		}
-		if path != "/index.html" && path != "/veil.webp" && path != "/app.js" && path != "/finish.css" && !strings.HasPrefix(path, "/assets/") {
+		if path != "/index.html" && path != "/veil.webp" && path != "/app.js" && path != "/brands.js" && path != "/finish.css" && !strings.HasPrefix(path, "/assets/") {
 			http.NotFound(w, r)
 			return
 		}
@@ -371,6 +371,7 @@ func main() {
 	host := flag.String("host", "", "浏览器访问地址，主机名:端口")
 	port := flag.Int("port", 18767, "本机端口")
 	authPath := flag.String("auth", "", "内置认证配置文件")
+	noAuth := flag.Bool("no-auth", false, "关闭管理员认证，仅用于隔离测试")
 	flag.Parse()
 	listen, endpoint, e := endpoints(*ip, *host, *port)
 	if e != nil {
@@ -390,12 +391,16 @@ func main() {
 		log.Fatal(err)
 	}
 	h := s.handler()
-	if *authPath != "" {
-		p, err := newProvider(*authPath, s.host)
-		if err != nil {
-			log.Fatal(err)
+	if *noAuth && *authPath != "" {
+		log.Fatal("-no-auth 与 -auth 不能同时使用")
+	}
+	if !*noAuth {
+		h, e = withAdmin(h, *dir, *authPath, s.host, !isLoopback(*ip))
+		if e != nil {
+			log.Fatal(e)
 		}
-		h = p.wrap(h)
+	} else {
+		log.Print("警告：管理员认证已关闭")
 	}
 	log.Printf("http://%s · %d 个入口", s.host, len(s.catalog.Apps))
 	log.Fatal((&http.Server{Addr: listen, Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 12 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 45 * time.Second}).ListenAndServe())

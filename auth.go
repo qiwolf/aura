@@ -18,6 +18,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -66,7 +67,8 @@ func randomID() string {
 }
 func readPrivate(name string) ([]byte, error) {
 	st, e := os.Stat(name)
-	if e != nil || !st.Mode().IsRegular() || st.Mode().Perm()&0077 != 0 {
+	// Windows exposes DOS read-only attributes via Mode; access is controlled by directory ACLs.
+	if e != nil || !st.Mode().IsRegular() || (runtime.GOOS != "windows" && st.Mode().Perm()&0077 != 0) {
 		return nil, errors.New("认证文件不存在或权限过宽，请设置为 0600")
 	}
 	return os.ReadFile(name)
@@ -158,9 +160,11 @@ func (p *provider) checkLimit() bool {
 	return len(p.failed) < 8
 }
 
-var loginTemplate = template.Must(template.New("login").Parse(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>登录 Aura</title><style>
+const authPage = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{.Title}}</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;color:white;background:#0a0920 url(/veil.webp) center/cover;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{width:min(380px,90vw);padding:32px;background:linear-gradient(145deg,#ffffff1c,#12102cab);border:1px solid #ffffff38;box-shadow:0 24px 80px #07061666;border-radius:30px;backdrop-filter:blur(25px)}h1{font:italic 70px Georgia,serif;letter-spacing:-4px;text-align:center;margin:0 0 28px}sup{font:24px serif;vertical-align:top}label{display:block;color:#eceafa}input,button{font:inherit;width:100%;border-radius:15px;border:1px solid #ffffff40;padding:14px 16px;margin:9px 0 20px;color:white;background:#0a09233d}button{color:#19162c;background:#f5f2ff;cursor:pointer;margin:5px 0 0}p{color:#ffd6db}input:focus-visible,button:focus-visible{outline:2px solid #c3c0ff;outline-offset:2px}</style>
-<main><h1>Aura<sup>✦</sup></h1><form method="post" action="/login"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><label>账号<input name="username" autocomplete="username" required autofocus></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label>{{if .Error}}<p role="alert">{{.Error}}</p>{{end}}<button type="submit">登录</button></form></main></html>`))
+<main><h1>Aura<sup>✦</sup></h1>`
+
+var loginTemplate = template.Must(template.New("login").Parse(authPage + `<form method="post" action="/login"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><label>账号<input name="username" autocomplete="username" required autofocus></label><label>密码<input name="password" type="password" autocomplete="current-password" required></label>{{if .Error}}<p role="alert">{{.Error}}</p>{{end}}<button type="submit">登录</button></form></main></html>`))
 
 func (p *provider) login(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Referrer-Policy", "same-origin")
@@ -173,7 +177,7 @@ func (p *provider) login(w http.ResponseWriter, r *http.Request) {
 		setCookie(w, csrfName, csrf, 600)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(code)
-		loginTemplate.Execute(w, struct{ CSRF, Next, Error string }{csrf, next, msg})
+		loginTemplate.Execute(w, struct{ Title, CSRF, Next, Error string }{"登录 Aura", csrf, next, msg})
 	}
 	if r.Method == "GET" {
 		render(200, "")
@@ -212,10 +216,7 @@ func (p *provider) login(w http.ResponseWriter, r *http.Request) {
 }
 func (p *provider) wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		authHeaders(w)
 		if "http://"+r.Host != p.origin {
 			http.Error(w, "请求来源无效", 403)
 			return
@@ -270,3 +271,10 @@ func (p *provider) wrap(next http.Handler) http.Handler {
 	})
 }
 func isLoopback(s string) bool { a, e := netip.ParseAddr(s); return e == nil && a.IsLoopback() }
+
+func authHeaders(w http.ResponseWriter) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+}

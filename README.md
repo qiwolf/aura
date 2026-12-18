@@ -6,7 +6,7 @@ Aura 是自托管的 Web 应用导航页。一个 Go 程序包含界面、图标
 
 - 按分组与常用入口浏览，按 `/` 搜索，回车打开。右击卡片编辑，右上角管理应用、网段和备份。
 - 每个入口可设内外网地址。自动模式按直接连接的来源 IP 匹配 CIDR。内网优先内网地址，缺失时用外网地址。外网只用外网地址。手动选择只改变目标地址，不能用作访问控制。
-- 可选单管理员登录、浏览器本地加密账号绑定，支持直接打开、辅助填写和自动提交。
+- 内置单管理员登录、浏览器本地加密账号绑定，支持直接打开、辅助填写和自动提交。
 
 ## 二进制运行
 
@@ -18,7 +18,7 @@ chmod +x aura-linux-amd64
 ./aura-linux-amd64 -data ./data
 ```
 
-打开 [本机入口](http://127.0.0.1:18767/)。默认仅监听回环地址，未指定 `-auth` 时所有能访问服务的人均可编辑目录。服务提供 HTTP，请限定在本机或隔离的可信网络，切勿直接暴露到互联网。访问网关、HTTPS 反代适配和用户分权尚在计划中。
+打开 [本机入口](http://127.0.0.1:18767/)。默认仅监听回环地址，首次访问按提示创建管理员账号及密码。服务提供 HTTP，请限定在本机或隔离的可信网络，切勿直接暴露到互联网。访问网关、HTTPS 反代适配和用户分权尚在计划中。
 
 | 参数 | 用途 |
 | --- | --- |
@@ -26,29 +26,22 @@ chmod +x aura-linux-amd64
 | `-port` | 服务端口，默认 18767 |
 | `-host` | 浏览器实际使用的主机名或 IPv4 加端口。监听 0.0.0.0 时必须提供，Host 和写操作 Origin 需匹配 |
 | `-data` | 可写目录，默认 private。目录文件为 catalog.json，提取的图标在 icons/ |
-| `-auth` | 可选管理员认证 JSON，详见下节 |
+| `-auth` | 指定已有管理员配置文件，默认在数据目录下自动管理 |
+| `-no-auth` | 关闭认证，仅供隔离测试，不能与 `-auth` 同时使用 |
 
-## 内网测试与认证
+## 首次设置和账号管理
 
-在空的私有目录中执行一次以下命令。示例需要 OpenSSL 和 Python 3。私钥与配置须由服务账号持有并限制为 0600。登录会话有效期 8 小时，重启服务后失效。HTTP 无传输加密，请使用独立测试密码。
+第一次运行后打开首页，输入自定义管理员账号、密码和确认密码。账号支持 1 至 128 位英文字母、数字、下划线和连字符，密码长度 12 至 256 个字符。非回环监听（包括容器）需要填写本次启动日志中的 `Aura setup code`。可用 `docker logs aura` 或 `journalctl -u aura` 查找。创建成功后该入口关闭。
 
-```sh
-umask 077
-mkdir auth && openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out auth/key.pem
-python3 - <<'PY'
-import secrets, getpass, hashlib, json
-salt = secrets.token_bytes(24)
-pw = getpass.getpass("Aura admin password: ")
-if not pw: raise SystemExit("empty password")
-digest = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 600000)
-with open("auth/admin.json", "x") as f:
-    json.dump(dict(Username="admin", Subject="admin", Email="admin@example.invalid",
-                   Salt=salt.hex(), PasswordHash=digest.hex(), SigningKey="key.pem"), f)
-PY
-./aura-linux-amd64 -listen 192.0.2.10 -port 18767 -auth auth/admin.json -data ./data
-```
+点首页右上角人像进入「账号管理」，验证当前密码后可修改账号、密码或两者。仅改名时新密码和确认栏留空。保存后所有设备需要重新登录 Aura，浏览器密码库和下游应用账号不受影响。会话有效期 8 小时，服务重启后失效。
 
-将示例地址换成服务器内网 IP，用该 IP 和端口访问，在“管理应用 → 内网网段”中添加实际客户端网段。默认仅 127.0.0.1/32 属于内网。启用认证后请一并保护配置文件和签名密钥。恢复或迁移请备份整个数据目录，JSON 导出不含图标文件、站点账号和密码。
+内网示例为 `./aura-linux-amd64 -listen 192.0.2.10 -data ./data`，请替换为服务器的实际地址。登录后在「管理应用 → 内网网段」添加客户端网段。默认仅 127.0.0.1/32 属于内网。
+
+升级时保留数据目录。默认认证文件在数据目录的 auth 子目录，包含 admin.json 和 key.pem，请限制访问并安全备份。使用旧版 `-auth` 的实例可继续使用原文件，服务账号需要对所在目录有写入及重命名权限。Linux/macOS 下配置与私钥权限设为 0600，Windows 用 ACL 限制到服务账号。JSON 导出不含认证信息、图标文件或站点账号密码。
+
+## 应用图标
+
+右击应用，或从管理页选择添加或编辑应用。编辑窗最上方可预览图标、打开「选择图标」或填写网址后点「提取图标」。图标库支持按分类、软件名、别名搜索，选择后保存应用即可。300 款软件图标采用 [Simple Icons](https://github.com/simple-icons/simple-icons) 的品牌矢量轮廓重新配色和渐变渲染，按需加载，无外部请求。详见[来源及许可](licenses/brands.md)。保留原有图标和已提取的网站图标。
 
 ## 容器
 
@@ -56,7 +49,7 @@ PY
 
 ```sh
 docker run -d --name aura --restart unless-stopped \
-  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.1.0
+  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.2.0
 ```
 
 容器内默认监听 0.0.0.0:18767，接受的 Host 为 127.0.0.1:18767。覆盖启动命令时请完整传入 `-listen 0.0.0.0 -port 18767 -host 主机名:端口 -data /data` 及所需认证选项，并挂载认证目录。网桥和代理可能改变服务看到的客户端 IP。
