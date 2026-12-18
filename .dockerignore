@@ -1,0 +1,5 @@
+**
+!dist/
+dist/**
+!dist/aura-linux-amd64
+!dist/aura-linux-arm64

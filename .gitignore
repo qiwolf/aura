@@ -1,0 +1,11 @@
+/private/
+/review/
+/bin/
+/aura
+.DS_Store
+
+/data/
+/auth/
+/dist/
+*.pem
+.env

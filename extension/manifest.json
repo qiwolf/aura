@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Aura · 账号管理",
+  "version": "1.0.0",
+  "minimum_chrome_version": "106",
+  "description": "管理本机 Aura 应用绑定，仅从导航页点击时在已确认的登录页填写账号。",
+  "action": {"default_title": "管理或锁定 Aura 密码库"},
+  "background": {"service_worker":"worker.js"},
+  "permissions": ["storage","scripting"],
+  "optional_host_permissions": ["http://*/*","https://*/*"],
+  "content_scripts": [{"matches":["http://127.0.0.1/*"],"js":["launch.js"],"run_at":"document_start"}]
+}

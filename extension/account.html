@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aura · 本机密码库</title>
+  <link rel="stylesheet" href="account.css">
+  <script defer src="account.js"></script>
+</head>
+<body>
+<main>
+  <header><span class="wordmark">Aura</span><span>本机密码库</span><button id="lock" hidden>锁定</button></header>
+  <section>
+    <h1 id="title">正在打开密码库</h1>
+    <p id="hint"></p>
+    <div id="saved" role="status" hidden></div>
+    <div id="error" role="alert" hidden></div>
+    <form id="access" hidden autocomplete="off">
+      <label>主密码<input id="master" type="password" required minlength="12" autocomplete="off" placeholder="至少 12 个字符"></label>
+      <label id="repeat">再次输入主密码<input id="confirm" type="password" autocomplete="new-password"></label>
+      <button class="primary" id="unlock">解锁</button>
+    </form>
+    <form id="editor" hidden autocomplete="off">
+      <div class="addresses"><strong id="mode"></strong><ul id="targets"></ul>
+        <p>浏览器按主机授权，覆盖该主机的所有端口。请核对以上登录地址。</p>
+      </div>
+      <label id="warning" hidden><input id="consent" type="checkbox">我了解 HTTP 明文传输可能泄露账号密码，仍要绑定</label>
+      <label>应用账号<input id="username" required autocomplete="off" spellcheck="false" autocapitalize="none"></label>
+      <label>应用密码<input id="password" type="password" autocomplete="new-password"></label>
+      <div class="actions"><button class="primary" id="bind">绑定账号</button>
+        <button type="button" class="danger" id="forget">解除绑定</button></div>
+    </form>
+    <div id="manager" hidden>
+      <div id="items"></div>
+      <details id="settings">
+        <summary>修改主密码</summary>
+        <form id="change" autocomplete="off">
+          <label>当前主密码<input type="password" id="old" required autocomplete="off"></label>
+          <label>新主密码<input type="password" id="next" minlength="12" required autocomplete="new-password" placeholder="至少 12 个字符"></label>
+          <label>再次输入新主密码<input type="password" id="again" required autocomplete="new-password"></label>
+          <button class="primary">保存新主密码</button>
+        </form>
+      </details>
+    </div>
+  </section>
+  <footer>账号密码仅在当前浏览器加密保存。重启后解锁即可使用。</footer>
+</main>
+</body>
+</html>

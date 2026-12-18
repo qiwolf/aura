@@ -1,0 +1,511 @@
+'use strict'
+const $ = selector => document.querySelector(selector)
+const nav = $('nav'), search = $('.search input'), mode = $('header select')
+const tiles = $('.tiles'), dialog = $('dialog'), footer = $('footer')
+const groups = ['主机','网络','存储','监控','开发','影音','应用','AI']
+const builtins = 'proxmox proxmox proxmox portainer docker openwrt adguard-home nginx-proxy-manager cloudflare wireguard synology truenas nextcloud minio immich grafana prometheus uptime-kuma gitea vscode ollama vaultwarden jellyfin qbittorrent home-assistant'.split(' ')
+const colors = 'fb793e fb793e fb793e e849bc 679aff 488eff 72df99 fd786e ff9638 e74464 bbbbbb 289aff 39acff f54b82 fa6e92 ff8833 e85c39 75ff96 8fce57 238df5 bbbbbb 85e8fa 996cff 62c0ff 22c2fc'.split(' ')
+let catalog, tab = 0, page = 0, pages = 0, labels = [], busy = false, timer
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag)
+  if (text != null) node.textContent = text
+  if (cls) node.className = cls
+  return node
+}
+function button(text, action, cls) {
+  const b = el('button', text, cls)
+  b.type = 'button'
+  b.onclick = action
+  return b
+}
+function notify(text) {
+  clearTimeout(timer)
+  $('#status').textContent = text
+  timer = setTimeout(() => { $('#status').textContent = '' }, 3500)
+}
+function report(err) {
+  const text = err.message || '请求失败，请重试'
+  if (dialog.open) {
+    $('.error').textContent = text
+    $('.error').scrollIntoView({block:'nearest'})
+  } else notify(text)
+}
+function clock() {
+  const d = new Date()
+  $('time').textContent = d.toTimeString().slice(0,5)
+  $('#date').textContent = d.toLocaleDateString('zh-CN',{month:'long',day:'numeric'}) + '　' + d.toLocaleDateString('zh-CN',{weekday:'long'})
+}
+async function api(path='/api/catalog', method='GET', data) {
+  const options = {method, cache:'no-store'}
+  if (data) {
+    options.headers = {'Content-Type':'application/json','X-Aura':'1'}
+    options.body = JSON.stringify(data)
+  }
+  const response = await fetch(path, options)
+  if(response.status===401){location.replace('/login');throw new Error('请重新登录')}
+  if(response.headers.get('X-Aura-Signed-In')==='1'&&!$('#logout')){
+    const logout=button('',async()=>{
+      const res=await fetch('/logout',{method:'POST',headers:{'X-Aura':'1'}})
+      if(res.ok)location.replace('/login')
+      else notify('退出失败，请重试')
+    })
+    logout.id='logout'
+    logout.title='退出 Aura（已打开的应用仍需单独退出）'
+    logout.setAttribute('aria-label','退出 Aura')
+    logout.innerHTML='<svg viewBox="0 0 24 24" width="19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg>'
+    $('header button').after(logout)
+  }
+  if (!response.ok) throw new Error(await response.text() || '请求失败')
+  return response.json()
+}
+function network() {
+  if (!catalog) return
+  const auto = '自动 · ' + catalog.network
+  mode.options[0].textContent = auto
+  $('#net').textContent = mode.selectedOptions[0].textContent
+  $('header label i').style.background = $('#net').textContent.includes('外网') ? '#a4caff' : ''
+}
+function install(data) {
+  const old = labels[tab]
+  catalog = data
+  document.dispatchEvent(new Event("aura-catalog-change"))
+  const present = new Set(data.apps.map(a=>a.group))
+  labels = ['常用','全部',...[...new Set([...groups,...present])].filter(g=>present.has(g))]
+  tab = old && labels.includes(old) ? labels.indexOf(old) : (data.apps.some(a=>a.favorite) ? 0 : 1)
+  nav.replaceChildren(el('i'),...labels.map((name,i)=>button(name,()=>switchTo(i))))
+  $('header button').disabled = false
+  network()
+  draw()
+}
+let refreshing = false
+async function refresh() {
+  if (busy || refreshing || dialog.open) return
+  const snapshot = catalog
+  refreshing = true
+  try {
+    const data = await api()
+    if (busy || snapshot !== catalog || dialog.open) return
+    if (snapshot && data.network !== snapshot.network) mode.value = 'auto'
+    if (!snapshot || data.version !== snapshot.version) install(data)
+    else {catalog.network = data.network; network()}
+  } catch (e) {
+    if (!catalog) tiles.replaceChildren(empty('目录加载失败','重试',refresh))
+    report(e)
+  } finally {refreshing = false}
+}
+async function save(changes, after = () => dialog.close()) {
+  if (busy) return
+  busy = true
+  dialog.inert = true
+  try {
+    install(await api('/api/catalog','PUT',{...catalog,...changes}))
+    after()
+  } catch(e) {report(e)}
+  finally {busy = false;dialog.inert = false}
+}
+function switchTo(i) {
+  tab=i
+  search.value=''
+  page=0
+  draw()
+}
+function align() {
+  if (!catalog) return
+  const active = search.value.trim() ? 1 : tab
+  const tabs=nav.querySelectorAll('button')
+  tabs.forEach((b,i)=>{
+    b.classList.toggle('active',i===active)
+    b.setAttribute('aria-pressed',i===active)
+  })
+  const selected=tabs[active], marker=nav.firstElementChild
+  marker.style.width=selected.offsetWidth+'px'
+  marker.style.transform='translate('+selected.offsetLeft+'px,'+selected.offsetTop+'px)'
+}
+const shapes = {
+  pulse:['79ffdc','M3 13h5l3-9 4 16 2-7h4M3 5v14M21 5v14'],
+  orbit:['ddbcff','M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M8 4.5l9 5v5'],
+  router:['5eeaff','M3 15h18v6H3zM6 18h1M10 18h1M5 6q7-7 14 0M8 9q4-4 8 0M12 12h.1'],
+  cube:['ffc46d','M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5'],
+  tools:['afeaff','M3 7h18v14H3zM8 7V3h8v4M3 12h18M11 11h2v3h-2z'],
+  doc:['9baaff','M5 2h10l4 4v16H5zM9 10h6M9 14h6M9 18h4'],
+  care:['ff94bc','M12 21C-6 10 5-1 12 7c7-8 18 3 0 14ZM9 12h6m-3-3v6'],
+  check:['65d9ff','M5 3h14v18H5zM8 12l3 3 5-6M9 2h6v3H9z'],
+  shield:['a1f5bb','M12 2 3 6q0 12 9 16 9-4 9-16zM8 12l3 3 5-6'],
+  people:['ffcf77','M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M1 21q0-7 7-7t7 7M16 5q7 3 0 7M17 15q5 1 5 6']
+}
+// Light silhouettes are tinted by the glass tile. The original PNG stays untouched.
+const auraIcons = new Map([
+  ['proxmox-light',['Proxmox · 深色适配','ff882b']],
+  ['aura-fnos',['飞牛 NAS · 流光','397cff','c4f6ff','66cdff','4984ff']],
+  ['aura-jumpserver',['JumpServer · 流光','15bea8','ccfff2','5ff5cc','18c1ba']],
+  ['aura-searxng',['SearXNG · 流光','5767ff','bcfaff','7ddaff','8682ff']],
+  ['aura-emby',['Emby · 流光','40cc6c','e4ffaf','8fee73','22cb83']],
+  ['aura-alist',['AList · 流光','19c5ce','afffe4','56ebde','33a8fc']],
+  ['aura-gpu',['GPU 监控 · 流光','12ccab']],
+  ['aura-token',['TokenGo · 流光','a569ff']],
+  ['qbittorrent',['qBittorrent','458ffa']],
+  ['firefox',['Firefox','fc5d45']]
+])
+const artwork = new Map([
+  ['aura-gpu',`<path stroke="#55ddce" stroke-width="3.2" d="M15 4v5m9-5v5m9-5v5M15 39v5m9-5v5m9-5v5M4 15h5m-5 9h5m-5 9h5m30-18h5m-5 9h5m-5 9h5"/>
+    <rect x="8" y="8" width="32" height="32" rx="8" fill="#064e56" stroke="#6ff9d7" stroke-width="3"/>
+    <path d="M13 25h5l4-10 5 18 4-10h4" stroke="#cbffea" stroke-width="3.2"/>`],
+  ['aura-token',`<g transform="rotate(-35 24 24)" stroke-width="5.5">
+    <circle cx="17" cy="24" r="12.5" stroke="#ab96ff"/>
+    <circle cx="31" cy="24" r="12.5" stroke="#ffafea"/>
+    <path d="M17 11.5a12.5 12.5 0 0 1 12.5 12.5" stroke="#d6c3ff"/>
+    </g>`]
+])
+function symbol(app) {
+  const box = el('b')
+  box.setAttribute('aria-hidden','true')
+  const palette = auraIcons.get(app.icon)
+  if (artwork.has(app.icon)) {
+    // Static artwork only. User input never enters SVG markup.
+    box.innerHTML = '<svg viewBox="-1 -1 50 50" fill="none" stroke-linecap="round" stroke-linejoin="round">'+artwork.get(app.icon)+'</svg>'
+    return box
+  }
+  if (palette?.length === 5) {
+    const glyph = el('i',null,'glass-glyph')
+    glyph.style.setProperty('--silhouette','url("/assets/'+app.icon+'.png")')
+    glyph.style.backgroundImage='linear-gradient(145deg,#'+palette.slice(2).join(',#')+')'
+    box.append(glyph)
+    return box
+  }
+  const fallback=()=>{box.textContent=Array.from(app.name.trim() || 'A')[0].toUpperCase()}
+  if(Object.hasOwn(shapes,app.icon)){
+    const [color,path]=shapes[app.icon]
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    svg.setAttribute('viewBox','0 0 24 24')
+    const line=document.createElementNS(svg.namespaceURI,'path')
+    for(const [k,v] of Object.entries({d:path,fill:'none',stroke:'#'+color,'stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'}))line.setAttribute(k,v)
+    svg.append(line);box.append(svg)
+  } else if (!app.icon || !/^[\w-]+$/.test(app.icon)) fallback()
+  else {
+    const img=el('img')
+    img.alt=''
+    img.onerror=fallback
+    img.src='/assets/'+encodeURIComponent(app.icon)+'.png'
+    box.append(img)
+  }
+  return box
+}
+function target(app) {
+  if (mode.value !== 'auto') return app[mode.value]
+  return catalog.network === '内网' ? app.lan || app.wan : app.wan
+}
+function tile(app) {
+  const node=el('a',null,'app')
+  node.href='/go/'+encodeURIComponent(app.id)+'?mode='+mode.value
+  node.target='_blank'
+  node.rel='noopener noreferrer'
+  node.title=[app.name,app.description,target(app)].filter(Boolean).join(' · ')
+  node.onclick=e=>{
+    if (!target(app)) {
+      e.preventDefault()
+      notify(mode.value==='auto'?'该应用仅限内网，请先连接内网':'未设置所选网络的地址')
+    }
+  }
+  node.oncontextmenu=e=>{if(!e.shiftKey){e.preventDefault();edit(app)}}
+  const i=builtins.indexOf(app.icon)
+  node.dataset.i=i
+  const seed=app.name.codePointAt(0) || 0
+  node.style.setProperty('--c','#'+(auraIcons.get(app.icon)?.[1] || shapes[app.icon]?.[0] || colors[i] || colors[seed%colors.length])+'80')
+  node.append(symbol(app),el('span',app.name))
+  return node
+}
+function empty(text,action,fn) {
+  const msg=el('div',text,'empty')
+  msg.append(button(action,fn))
+  return msg
+}
+const clean = s=>s.toLowerCase().replace(/\s+/g,'')
+function draw() {
+  if (!catalog) return
+  const q=clean(search.value)
+  const list=catalog.apps.filter(a=>q ? clean([a.name,a.group,a.description,a.lan,a.wan].join(' ')).includes(q) :
+    tab===0 ? a.favorite : tab===1 || a.group===labels[tab])
+  pages=Math.ceil(list.length/12)
+  page=Math.min(page,Math.max(0,pages-1))
+  align()
+  tiles.replaceChildren(...list.slice(page*12,page*12+12).map(tile))
+  if (!list.length) tiles.append(q ? empty('没有匹配的应用','清空搜索',()=>switchTo(tab)) :
+    catalog.apps.length ? empty('还没有常用应用','选择应用',manage) : empty('目录为空','添加应用',()=>edit()))
+  footer.replaceChildren()
+  if (pages>1) for (let i=0;i<pages;i++) {
+    const b=button('',()=>{page=i;draw()},page===i?'active':'')
+    b.setAttribute('aria-label','第'+(i+1)+'页')
+    footer.append(b)
+  }
+}
+function show(name,...nodes) {
+  const heading=el('h3',name)
+  heading.id='title'
+  const close=button('×',()=>dialog.close())
+  close.setAttribute('aria-label','关闭')
+  heading.append(close)
+  const error=el('div','','error')
+  error.setAttribute('role','alert')
+  dialog.replaceChildren(heading,...nodes,error)
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop=0
+}
+function row(...children) {
+  const r=el('div',null,'row')
+  r.append(...children)
+  return r
+}
+const loginModes={direct:'直接打开',assist:'辅助登录',auto:'自动登录'}
+const loginProfiles={
+  alist:'AList',easytier:'EasyTier',tokengo:'TokenGo',qbit:'qBittorrent',
+  emby:'Emby',mtphotos:'MT Photos',fnnas:'飞牛 NAS',musictag:'Music·Tag',
+  daoliyu:'道理鱼音乐',smartstrm:'SmartStrm',doccheck:'文档预查',hermes:'Hermes'
+}
+function vaultStatus(){
+  const {auraVault,auraBindings}=document.documentElement.dataset
+  const state=['open','locked','empty'].includes(auraVault)?auraVault:''
+  let bindings
+  try {bindings=JSON.parse(auraBindings||'{}')} catch {}
+  return {state,bindings:bindings||{}}
+}
+function bindingLabel(state,bound){
+  if (!state) return '未连接扩展'
+  if (state==='locked') return '密码库已锁定'
+  return bound==='yes'?'已绑定':bound==='stale'?'需重新绑定':'未绑定'
+}
+document.addEventListener('aura-vault-change',()=>{
+  if(dialog.open)dialog.querySelectorAll('[data-binding-view]').forEach(node=>node.updateBinding())
+})
+function manage() {
+  const list=el('div',null,'choices')
+  for (const a of catalog.apps) {
+    const name=el('strong',a.name)
+    const meta=el('small')
+    name.append(meta)
+    meta.dataset.bindingView=''
+    meta.updateBinding=()=>{
+      const {state,bindings}=vaultStatus()
+      const bound=bindings[a.id], how=a.loginMode||'direct'
+      const details=[loginModes[how]]
+      if(how!=='direct'||bound==='yes'||bound==='stale')details.push(bindingLabel(state,bound))
+      meta.replaceChildren(el('span',a.group),el('span',details.join(' · '),'method'))
+      meta.title=[a.group,...details].join(' · ')
+    }
+    meta.updateBinding()
+    const open=button('',()=>edit(a),'edit')
+    open.dataset.i=builtins.indexOf(a.icon)
+    open.append(symbol(a),name)
+    const star=button(a.favorite?'★':'☆',()=>{
+      const y=list.scrollTop
+      save({apps:catalog.apps.map(b=>b.id===a.id?{...a,favorite:!a.favorite}:b)},()=>{
+        manage()
+        $('.choices').scrollTop=y
+      })
+    },'fav')
+    star.setAttribute('aria-pressed',!!a.favorite)
+    star.setAttribute('aria-label',(a.favorite?'移除常用 ':'标记常用 ')+a.name)
+    list.append(row(open,star))
+  }
+  const tools=row(button('添加应用',()=>edit(),'primary'),button('内网网段',networks),button('备份恢复',backup))
+  tools.classList.add('tools')
+  show('管理应用',tools,list)
+}
+function field(text,name,value='',kind='text') {
+  const input=el(kind==='textarea'||kind==='select'?kind:'input')
+  input.name=name
+  if (input.tagName==='INPUT') input.type=kind
+  const label=el('label',text)
+  label.append(input)
+  if (kind==='checkbox') {input.checked=!!value;label.className='check'}
+  else input.value=value
+  return {input,label}
+}
+function form(title,fields,submit,extra) {
+  const node=el('form')
+  const saveButton=button('保存',null,'primary')
+  saveButton.type='submit'
+  const controls=row(button('返回',manage),saveButton)
+  if (extra) controls.prepend(extra)
+  node.append(...fields,controls)
+  node.onsubmit=e=>{e.preventDefault();submit()}
+  show(title,node)
+}
+function networks() {
+  const cidrs=field('内网网段，每行一个 CIDR','cidrs',catalog.cidrs.join('\n'),'textarea')
+  cidrs.input.rows=5
+  form('内网网段',[cidrs.label],()=>save({cidrs:cidrs.input.value.split(/[\s,，]+/).filter(Boolean)}))
+}
+function loginSettings(app,lan,wan) {
+  const panel=el('section',null,'login-settings')
+  const method=field('登录方式','loginMode','','select')
+  const profile=field('应用类型','loginProfile','','select')
+  for(const [id,name] of Object.entries(loginModes))method.input.append(new Option(name,id))
+  profile.input.append(new Option('选择类型',''))
+  for(const [id,name] of Object.entries(loginProfiles))profile.input.append(new Option(name,id))
+  method.input.value=app.loginMode||'direct'
+  profile.input.value=app.loginProfile||''
+  const binding=el('div',null,'binding')
+  const status=el('div')
+  status.setAttribute('role','status')
+  const action=button('')
+  binding.append(status,action)
+  const guide=el('details')
+  const download=el('a','下载 Aura 扩展')
+  download.href='/aura-extension.zip'
+  download.download='aura-extension.zip'
+  guide.append(el('summary','如何安装浏览器扩展？'),download,
+    el('p','解压后打开 Chrome 的扩展程序管理页，启用开发者模式，选择“加载已解压的扩展程序”，选中包含 manifest.json 的文件夹。安装后刷新 Aura。'))
+  const hint=el('p')
+  panel.append(row(method.label,profile.label),hint,binding,guide)
+  panel.dataset.bindingView=''
+  const changed=()=>!app.id||method.input.value!==(app.loginMode||'direct')||
+    profile.input.value!==(app.loginProfile||'')||lan.input.value.trim()!==(app.lan||'')||
+    wan.input.value.trim()!==(app.wan||'')
+  panel.updateBinding=()=>{
+    const {state,bindings}=vaultStatus()
+    const bound=app.id&&bindings[app.id]
+    const active=method.input.value!=='direct'
+    const existing=bound==='yes'||bound==='stale'
+    const pending=changed()
+    profile.input.disabled=!active
+    profile.input.required=active
+    hint.textContent=active?(method.input.value==='assist'?'扩展填写账号和密码，由你确认登录。':'扩展填写并提交登录表单，额外验证仍需本人完成。'):
+      '仅打开应用网址，不填写账号和密码。'
+    binding.hidden=!active&&!existing&&!(state==='locked'&&app.id)
+    guide.hidden=!!state
+    action.hidden=true
+    delete action.dataset.auraBind
+    if (binding.hidden) return
+    if (!state) {
+      status.textContent='未连接扩展，当前只能打开网址。'
+    } else if (pending) {
+      status.textContent='保存应用设置后即可管理账号绑定。'
+    } else {
+      status.replaceChildren(el('strong',bindingLabel(state,bound)),
+        el('span','账号与密码仅在扩展窗口中管理。'))
+      action.textContent=state==='locked'?'解锁密码库':existing?'管理绑定':'绑定账号'
+      action.dataset.auraBind=app.id
+      action.hidden=false
+    }
+  }
+  for(const {input} of [method,profile,lan,wan])input.addEventListener('input',panel.updateBinding)
+  panel.updateBinding()
+  return {panel,method,profile,changed}
+}
+function edit(app={}) {
+  const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:'应用'))
+  name.input.required=group.input.required=true
+  const suggestions=el('datalist')
+  suggestions.id='groups'
+  for(const g of new Set([...groups,...labels.slice(2)])) suggestions.append(new Option(g,g))
+  group.input.setAttribute('list','groups')
+  const lan=field('内网地址','lan',app.lan,'url'), wan=field('外网地址','wan',app.wan,'url')
+  const login=loginSettings(app,lan,wan)
+  const description=field('用途','description',app.description), favorite=field('常用应用','favorite',app.favorite,'checkbox')
+  const icon=field('图标','icon','','select')
+  icon.input.append(new Option('名称首字',''))
+  for(const id of new Set([...auraIcons.keys(),...Object.keys(shapes),...(catalog.icons||[]),app.icon])) if(id)icon.input.append(new Option(auraIcons.get(id)?.[0] || id,id))
+  icon.input.value=app.icon||''
+  const preview=()=>symbol({name:name.input.value,icon:icon.input.value})
+  const extract=button('提取图标',async()=>{
+    const url=catalog.network==='内网'?lan.input.value||wan.input.value:wan.input.value||lan.input.value
+    if(!url)return report(new Error('请先填写网址'))
+    extract.disabled=true;extract.textContent='提取中…'
+    $('.error').textContent=''
+    try {
+      const result=await api('/api/icon','POST',{url})
+      icon.input.append(new Option('网站图标',result.icon))
+      icon.input.value=result.icon
+      update()
+    } catch(err) {if(extract.isConnected)report(err)}
+    finally {extract.disabled=false;extract.textContent='提取图标'}
+  })
+  const icons=row(preview(),icon.label,extract)
+  icons.classList.add('iconRow')
+  function update(){icons.firstElementChild.replaceWith(preview())}
+  icon.input.onchange=name.input.oninput=update
+  const remove=app.id && button('删除',()=>{
+    if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)})
+  },'danger')
+  form(app.id?'编辑应用':'添加应用',[row(name.label,group.label),suggestions,lan.label,wan.label,login.panel,description.label,icons,favorite.label],()=>{
+    if(extract.disabled)return report(new Error('请等待图标提取完成'))
+    const value={...app,id:app.id || 'app-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join(''),favorite:favorite.input.checked}
+    for(const {input} of [name,group,lan,wan,description,icon,login.method,login.profile])value[input.name]=input.value.trim()
+    if(!Object.hasOwn(loginModes,value.loginMode))return report(new Error('请选择登录方式'))
+    if(value.loginMode==='direct')value.loginProfile=''
+    else if(!Object.hasOwn(loginProfiles,value.loginProfile))return report(new Error('请选择应用类型'))
+    if(!value.name||!value.group||['常用','全部'].includes(value.group))return report(new Error('请输入名称和分组，分组不能为“常用”或“全部”'))
+    if(!value.lan&&!value.wan)return report(new Error('至少填写一个地址'))
+    save({apps:app.id?catalog.apps.map(a=>a.id===app.id?value:a):[...catalog.apps,value]},()=>{
+      if(!app.id){switchTo(1);page=Math.floor((catalog.apps.length-1)/12);draw()}
+      if(value.loginMode!=='direct'&&login.changed()){
+        edit(catalog.apps.find(a=>a.id===value.id))
+        const panel=dialog.querySelector('.login-settings')
+        panel.prepend(el('strong','应用设置已保存'))
+        panel.scrollIntoView({block:'center'})
+        return
+      }
+      dialog.close()
+      notify('已保存')
+    })
+  },remove)
+}
+function backup() {
+  const exportButton=button('导出 JSON',()=>{
+    const {apps,cidrs}=catalog
+    const link=el('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({apps,cidrs},null,2)],{type:'application/json'}))
+    link.download='Aura.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  })
+  const picker=el('input')
+  picker.type='file';picker.accept='.json';picker.hidden=true
+  picker.onchange=async()=>{
+    const file=picker.files[0]
+    if(!file)return
+    try {
+      const {apps,cidrs}=JSON.parse(await file.text())
+      if(!Array.isArray(apps)||!Array.isArray(cidrs))throw new Error('无效的备份文件')
+      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录。确定恢复？'))save({apps,cidrs})
+    } catch(err) {report(err)}
+    picker.value=''
+  }
+  show('备份恢复',el('p','备份包含应用地址、内网网段、登录方式及图标名称。扩展绑定的账号、密码和图标文件不在备份中。'),row(exportButton,button('导入 JSON',()=>picker.click())),picker)
+}
+mode.onchange=()=>{network();draw()}
+search.oninput=()=>{page=0;draw()}
+$('header button').onclick=manage
+dialog.oncancel=e=>{if(busy)e.preventDefault()}
+dialog.onclick=e=>{
+  if(e.target!==dialog||busy)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+}
+document.onkeydown=e=>{
+  if(!catalog||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||document.activeElement===mode)return
+  if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus()}
+  if(e.key==='Escape'){switchTo(tab);search.blur()}
+  if(e.key==='Enter'&&document.activeElement===search){e.preventDefault();$('.app')?.click()}
+  if(e.target.closest('nav')&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    switchTo((labels.length+tab+(e.key==='ArrowLeft'?-1:1))%labels.length)
+    $('nav .active').focus()
+  }
+}
+let touch
+tiles.ontouchstart=e=>touch=e.touches[0]
+tiles.ontouchend=e=>{
+  if(!touch||pages<2)return
+  const t=e.changedTouches[0],dx=t.clientX-touch.clientX
+  if(Math.abs(dx)>Math.max(50,Math.abs(t.clientY-touch.clientY)*1.5)){
+    page=Math.max(0,Math.min(pages-1,page-Math.sign(dx)))
+    draw()
+  }
+}
+clock()
+setInterval(clock,15000)
+new ResizeObserver(align).observe(nav)
+window.addEventListener('online',refresh)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+refresh()
