@@ -227,3 +227,9 @@ dialog:has(.size-setting) .choices{max-height:max(160px,calc(88dvh - 230px))}
 b img.logo-color,b img.logo-vector{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 2px 5px #0a082b4d)}
 b img.logo-color,.tiles .app b img.logo-color{border-radius:23%;width:73%;height:73%}
 .icon-grid b img:not([src]){visibility:hidden}
+
+/* Keep native scrolling in dialogs and their nested lists. */
+@media not (forced-colors: active) {
+  :is(dialog, .choices, .icon-grid){scrollbar-width:none}
+  :is(dialog, .choices, .icon-grid)::-webkit-scrollbar{display:none}
+}
