@@ -208,3 +208,22 @@ dialog form{grid-template-columns:minmax(0,1fr)}
   header{padding-inline:8px}header div{gap:5px}header label{padding-inline:6px;gap:5px}
   header button{width:34px;height:34px}time{font-size:18px}
 }
+
+/* Each visible subset gets its own column count and row budget. */
+.tiles{display:flex;flex-wrap:wrap;align-items:start;justify-content:center;row-gap:var(--row-gap)}
+.tiles .app{flex:0 0 calc(100% / var(--cols) - .1px);gap:var(--label-gap);line-height:20px}
+.tiles .app b{width:var(--edge);height:var(--edge);border-radius:calc(var(--edge) * .31);font-size:calc(var(--edge) * .33)}
+.tiles .app b img{width:59%;height:59%}
+.tiles .app:is([data-i="8"],[data-i="12"],[data-i="18"]) b img{width:67%;height:67%}
+.tiles .app[data-i="10"] b img{width:80%}
+.tiles .app[data-i="22"] b img{width:53%;height:53%}
+.tiles[data-size=small] .app{font-size:13px}
+@media(max-width:760px){.tiles[data-size=small] .app{font-size:12px}}
+footer{margin:10px auto 0;max-width:96%;flex-wrap:wrap}
+footer:empty{display:none}
+dialog .size-setting{display:flex;justify-content:space-between;margin-top:14px;gap:10px}
+dialog .size-setting select{width:min(65%,220px);font-size:14px!important}
+dialog:has(.size-setting) .choices{max-height:max(160px,calc(88dvh - 230px))}
+b img.logo-color,b img.logo-vector{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 2px 5px #0a082b4d)}
+b img.logo-color,.tiles .app b img.logo-color{border-radius:23%;width:73%;height:73%}
+.icon-grid b img:not([src]){visibility:hidden}

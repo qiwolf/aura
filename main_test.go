@@ -141,3 +141,35 @@ func TestDeployment(t *testing.T) {
 		}
 	}
 }
+
+func TestIconLibrary(t *testing.T) {
+	raw, err := bundle.ReadFile("web/brands.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, index, ok := bytes.Cut(raw, []byte("const brandIcons="))
+	var icons []struct{ ID, Name, File string }
+	if !ok || json.Unmarshal(index, &icons) != nil || len(icons) != 1000 {
+		t.Fatal("expected 1000 software icons")
+	}
+	ids := map[string]bool{}
+	names := map[string]bool{}
+	files := map[string]bool{}
+	h := (&server{host: "local"}).handler()
+	for _, i := range icons {
+		if !key.MatchString(i.ID) || ids[i.ID] || names[i.Name] || files[i.File] || len(i.Name) == 0 {
+			t.Fatal(i)
+		}
+		ids[i.ID], names[i.Name], files[i.File] = true, true, true
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("GET", "http://local/marks/"+i.File, nil))
+		if w.Code != 200 || w.Body.Len() == 0 {
+			t.Fatal(i)
+		}
+	}
+	for _, name := range []string{"WeChat", "QQ", "企业微信", "飞书", "支付宝", "钉钉", "百度网盘", "阿里云盘", "腾讯会议", "WPS", "飞牛NAS", "宝塔面板", "DeepSeek", "豆包", "微信读书", "哔哩哔哩漫画", "小红书", "高德地图", "小米", "1Panel"} {
+		if !names[name] {
+			t.Error("missing", name)
+		}
+	}
+}

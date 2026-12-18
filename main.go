@@ -305,6 +305,26 @@ func (s *server) handler() http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"icon": name})
 	})
+	mux.HandleFunc("GET /marks/{file}", func(w http.ResponseWriter, r *http.Request) {
+		file := r.PathValue("file")
+		ext := filepath.Ext(file)
+		if (ext != ".svg" && ext != ".webp") || !key.MatchString(strings.TrimSuffix(file, ext)) {
+			http.NotFound(w, r)
+			return
+		}
+		data, err := bundle.ReadFile("web/marks/" + file)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		if ext == ".svg" {
+			w.Header().Set("Content-Type", "image/svg+xml")
+		} else {
+			w.Header().Set("Content-Type", "image/webp")
+		}
+		w.Header().Set("Cache-Control", "private, max-age=86400")
+		http.ServeContent(w, r, file, time.Time{}, bytes.NewReader(data))
+	})
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 		if path == "/" {

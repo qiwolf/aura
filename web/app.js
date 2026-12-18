@@ -193,7 +193,7 @@ async function adminSettings() {
   } catch(err){report(err)}
 }
 
-let brandRequest, gradientId=0
+let brandRequest
 const brands=new Map()
 function loadBrands(){
   if(!brandRequest)brandRequest=new Promise((resolve,reject)=>{
@@ -210,22 +210,15 @@ function loadBrands(){
 }
 function paintBrand(box,entry){
   if(!entry)return
-  const vector=(tag,attrs)=>{
-    const n=document.createElementNS('http://www.w3.org/2000/svg',tag)
-    for(const [key,value] of Object.entries(attrs))n.setAttribute(key,value)
-    return n
-  }
-  const svg=vector('svg',{viewBox:'-1 -1 26 26'})
-  const id='light-'+(++gradientId)
-  const gradient=vector('linearGradient',{id,x1:'20%',x2:'80%',y1:'0%',y2:'100%'})
-  const rgb=entry.color.slice(1).match(/../g).map(v=>parseInt(v,16))
-  const tint=(target,t)=>'rgb('+rgb.map((v,i)=>Math.round(v*(1-t)+target[i]*t)).join(',')+')'
-  for(const [offset,color] of [['0%',tint([255,255,255],.83)],['47%',tint([255,255,255],.24)],['100%',tint([145,124,255],.32)]]){
-    gradient.append(vector('stop',{offset,'stop-color':color}))
-  }
-  svg.append(gradient,vector('path',{d:entry.path,fill:'url(#'+id+')'}))
+  const image=el('img')
+  image.alt=''
+  image.decoding='async'
+  image.className=entry.file.endsWith('.webp')?'logo-color':'logo-vector'
+  image.onerror=()=>box.textContent=entry.name[0]
   box.style.setProperty('--c',entry.color+'72')
-  box.replaceChildren(svg)
+  box.replaceChildren(image)
+  image.dataset.src='/marks/'+entry.file
+  if(!box.hasAttribute('data-defer'))image.src=image.dataset.src
 }
 function iconName(id){
   if(!id)return '名称首字'
@@ -250,7 +243,13 @@ async function iconLibrary(selected,name,onSelect){
   const grid=el('div',null,'icon-grid')
   pane.append(heading,row(field,category),stats,grid)
   document.body.append(pane)
-  pane.onclose=()=>pane.remove()
+  const observer=new IntersectionObserver(records=>{
+    for(const r of records)if(r.isIntersecting){
+      r.target.src=r.target.dataset.src
+      observer.unobserve(r.target)
+    }
+  },{root:grid,rootMargin:'110px'})
+  pane.onclose=()=>{observer.disconnect();pane.remove()}
   pane.showModal()
   field.focus()
   let warning=''
@@ -265,15 +264,17 @@ async function iconLibrary(selected,name,onSelect){
     const list=entries.filter(item=>(!category.value||item.category===category.value)&&
       clean([item.name,item.aliases,item.id,item.category].join(' ')).includes(term))
     stats.textContent=warning+(list.length?'共 '+list.length+' 个图标':'没有匹配项，请更换关键词或分类')
+    observer.disconnect()
     grid.replaceChildren(...list.map(item=>{
       const pick=button('',()=>{onSelect(item.id);pane.close()})
       pick.title=item.name
       pick.setAttribute('aria-pressed',String(selected===item.id))
       if(brands.has(item.id))pick.dataset.brand=item.id
-      pick.append(symbol({name:name||'A',icon:item.id}),el('span',item.name))
+      pick.append(symbol({name:name||'A',icon:item.id},true),el('span',item.name))
       return pick
     }))
     grid.scrollTop=0
+    grid.querySelectorAll('img[data-src]').forEach(img=>observer.observe(img))
   }
   field.oninput=category.onchange=render
   field.onkeydown=e=>{
@@ -282,8 +283,9 @@ async function iconLibrary(selected,name,onSelect){
   render()
 }
 
-function symbol(app) {
+function symbol(app,defer=false) {
   const box = el('b')
+  if(defer)box.dataset.defer=''
   box.setAttribute('aria-hidden','true')
   if(app.icon?.startsWith('brand-')){
     box.textContent=Array.from(app.name.trim()||'A')[0]
@@ -352,15 +354,52 @@ function empty(text,action,fn) {
   return msg
 }
 const clean = s=>s.toLowerCase().replace(/\s+/g,'')
-function draw() {
+const sizes={auto:'自动 · 根据应用数量',large:'大 · 宽松',medium:'中 · 标准',small:'小 · 紧凑'}
+let iconSize='auto', capacity=12
+try {
+  const stored=localStorage.getItem('aura.grid.size')
+  if(Object.hasOwn(sizes,stored))iconSize=stored
+}catch{}
+function layout(count){
+  const phone=innerWidth<=760
+  const compact=count>18 || (count>12 && innerHeight<850)
+  const size=iconSize==='auto'?(count<=6?'large':compact?'small':'medium'):iconSize
+  const i={small:0,medium:1,large:2}[size]
+  const edge=(phone?[46,58,72]:[56,76,92])[i]
+  const pitch=(phone?[72,89,102]:[104,142,166])[i]
+  const rowGap=(phone?[16,23,28]:[17,32,38])[i]
+  const gap=(phone?[7,9,11]:[8,12,14])[i]
+  const width=Math.min(innerWidth*.94,[1090,894,1000][i])
+  const maxCols=Math.max(1,Math.floor(width/pitch))
+  // Balance partial rows without increasing their number, e.g. 7 apps become 4 + 3.
+  let columns=Math.min(maxCols,Math.max(count,1))
+  if(count>columns && count<=3*columns)columns=Math.ceil(count/Math.ceil(count/columns))
+  const cell=Math.min(width/columns,pitch*1.2)
+  tiles.style.width=Math.floor(cell*columns)+'px'
+  tiles.style.setProperty('--cols',columns)
+  tiles.style.setProperty('--edge',edge+'px')
+  tiles.style.setProperty('--label-gap',gap+'px')
+  tiles.style.setProperty('--row-gap',rowGap+'px')
+  tiles.dataset.size=size
+  const available=innerHeight-(tiles.getBoundingClientRect().top+scrollY)-12
+  const stride=edge+gap+20+rowGap
+  const rows=Math.floor((available+rowGap)/stride)
+  const reserve=count>rows*columns ? 56:0
+  const fit=Math.max(1,Math.floor((available+rowGap-reserve)/stride))
+  return columns*Math.min(8,fit)
+}
+function draw(resize=false) {
   if (!catalog) return
   const q=clean(search.value)
   const list=catalog.apps.filter(a=>q ? clean([a.name,a.group,a.description,a.lan,a.wan].join(' ')).includes(q) :
     tab===0 ? a.favorite : tab===1 || a.group===labels[tab])
-  pages=Math.ceil(list.length/12)
+  const previous=capacity
+  capacity=layout(list.length)
+  if(resize)page=Math.floor(page*previous/capacity)
+  pages=Math.ceil(list.length/capacity)
   page=Math.min(page,Math.max(0,pages-1))
   align()
-  tiles.replaceChildren(...list.slice(page*12,page*12+12).map(tile))
+  tiles.replaceChildren(...list.slice(page*capacity,(page+1)*capacity).map(tile))
   if (!list.length) tiles.append(q ? empty('没有匹配的应用','清空搜索',()=>switchTo(tab)) :
     catalog.apps.length ? empty('还没有常用应用','选择应用',manage) : empty('目录为空','添加应用',()=>edit()))
   footer.replaceChildren()
@@ -440,7 +479,17 @@ function manage() {
   }
   const tools=row(button('添加应用',()=>edit(),'primary'),button('内网网段',networks),button('备份恢复',backup))
   tools.classList.add('tools')
-  show('管理应用',tools,list)
+  const density=field('首页图标大小','iconSize','','select')
+  density.input.id='iconSize'
+  density.label.className='size-setting'
+  for(const [id,name] of Object.entries(sizes))density.input.add(new Option(name,id))
+  density.input.value=iconSize
+  density.input.onchange=()=>{
+    iconSize=density.input.value
+    try{localStorage.setItem('aura.grid.size',iconSize)}catch{}
+    draw(true)
+  }
+  show('管理应用',tools,density.label,list)
 }
 function field(text,name,value='',kind='text') {
   const input=el(kind==='textarea'||kind==='select'?kind:'input')
@@ -579,7 +628,7 @@ function edit(app={}) {
     if(!value.name||!value.group||['常用','全部'].includes(value.group))return report(new Error('请输入名称和分组，分组不能为“常用”或“全部”'))
     if(!value.lan&&!value.wan)return report(new Error('至少填写一个地址'))
     save({apps:app.id?catalog.apps.map(a=>a.id===app.id?value:a):[...catalog.apps,value]},()=>{
-      if(!app.id){switchTo(1);page=Math.floor((catalog.apps.length-1)/12);draw()}
+      if(!app.id){switchTo(1);page=Math.floor((catalog.apps.length-1)/capacity);draw()}
       if(value.loginMode!=='direct'&&login.changed()){
         edit(catalog.apps.find(a=>a.id===value.id))
         const panel=dialog.querySelector('.login-settings')
@@ -646,7 +695,13 @@ tiles.ontouchend=e=>{
 }
 clock()
 setInterval(clock,15000)
-new ResizeObserver(align).observe(nav)
+let resizeFrame
+function resizeGrid(){
+  cancelAnimationFrame(resizeFrame)
+  resizeFrame=requestAnimationFrame(()=>draw(true))
+}
+new ResizeObserver(resizeGrid).observe(nav)
+window.addEventListener('resize',resizeGrid)
 window.addEventListener('online',refresh)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 refresh()

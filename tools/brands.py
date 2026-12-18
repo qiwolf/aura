@@ -25,6 +25,15 @@ GROUPS = """
 开发与工具 github gitlab gitea forgejo git bitbucket githubactions jenkins drone circleci sourcetree gitpod replit vscodium vim neovim jetbrains intellijidea pycharm webstorm xcode postman insomnia swagger graphql curl firefox googlechrome brave safari opera torbrowser npm yarn pnpm pypi go python rust nodedotjs bun php typescript kotlin ruby swift react angular svelte nextdotjs django fastapi flask laravel springboot vite sonarqubeserver
 智能与自动化 claude googlegemini huggingface ollama perplexity deepseek mistralai langchain pytorch tensorflow jupyter anaconda cursor n8n nodered homeassistant homebridge zigbee2mqtt esphome openhab zapier ifttt qwen mqtt
 办公与协作 notion obsidian logseq joplin anytype affine evernote trilium bookstack wikidotjs confluence wordpress ghost hugo hexo onlyoffice libreoffice overleaf figma miro trello jira todoist linear discord telegram signal whatsapp wechat matrix element mattermost rocketdotchat zulip zoom jitsi thunderbird protonmail gmail roundcube googlemeet googledocs googlesheets googlecalendar
+主机与系统 artixlinux asahilinux cachyos endeavouros elementary gnome gnu kde kdeneon kubuntu lubuntu lineageos popos qubesos solus suse tails voidlinux xubuntu zorin xfce osmc appimage flatpak flathub snapcraft chocolatey homebrew androidstudio alacritty hyper iterm2 tmux starship zsh gitforwindows
+网络与安全 1dot1dot1dot1 2fas adaway adblock adblockplus aegisauthenticator akamai anydesk auth0 avast avira betterauth bitdefender bunnydotnet cilium cloudflarepages cloudflareworkers dashlane duckduckgo envoyproxy fastly googleauthenticator googlecloud hostinger ipfs kaspersky keybase lastpass malwarebytes metasploit mullvad netlify nordvpn okta openstreetmap opsgenie passbolt rollbar simplelogin snort snyk splunk surfshark teamviewer trivy vercel virustotal wappalyzer webauthn webmin
+容器与运维 apachecloudstack apacheguacamole appveyor artifacthub backstage bazel betterstack bitrise borgbackup buildkite cachet caprover changedetection cirrusci citrix cloudfoundry cloudron codacy codecov codefresh coder codesandbox coolify cpanel databricks dependencycheck dependabot digitalocean eclipseche elasticstack etcd flydotio fluentbit fluentd githubpages gradle hetzner icinga jfrog jsdelivr jsonwebtokens k6 kong make openstack ovh pingdom plesk posthog precommit railway renovate render serverless sonarqubecloud spinnaker statuspage teamcity travisci vultr wpengine yaml
+数据服务 airbyte algolia apachearrow apachecouchdb apachehbase apachehive apachelucene apachenifi apachepulsar apachesolr apachestorm appsmith appwrite baserow beekeeperstudio bentoml celery cloudera cloudinary dataiku dgraph directus erlang eventstore googleanalytics googlebigquery googlecolab hasura hibernate kaggle knexdotjs liquibase looker matomo meilisearch mongoose neon numpy opencv openlayers pandas polars prisma qdrant r rocksdb scikitlearn scipy sequelize sonatype surrealdb trino turso upstash vitess
+存储与同步 7zip addydotio box filen googlephotos mediafire piwigo scaleway vimeo wetransfer
+媒体与下载 abdownloadmanager antennapod applemusic applepodcasts appletv aseprite audible bandcamp bittorrent blogger bluesky calibreweb cinema4d crunchyroll deezer epicgames facebook flickr foobar2000 gimp godotengine googleplay gstreamer hbomax imdb inkscape instagram itchdotio kdenlive krita lastdotfm mastodon mpv musicbrainz newpipe pandora peertube pinterest playstation pocketcasts reddit retroarch rss sketch streamlabs stremio tidal tumblr unity unrealengine unsplash youtubestudio
+开发与工具 adonisjs aiohttp airtable apacheant apachecordova apachegroovy apachejmeter apachemaven apachenetbeanside apachetomcat apollographql appium arc asciinema astro autohotkey autoit avaloniaui axios babel blazor bruno bulma c cakephp camunda capacitor charles chartdotjs clion clojure cmake codeberg codeblocks codecademy codeigniter codemirror codewars composer css cucumber cypress dart delphi devdotto dotnet docusaurus eclipseide editorconfig electron elixir emberdotjs eslint express fastify flutter fontawesome freecodecamp gatsby gitbook gitkraken gnometerminal goland gulp haskell hono html5 httpie ionic jest jquery json junit5 keras latex leetcode lighthouse lua markdown mdnwebdocs mermaid mocha moodle nestjs nodemon nuget nuxt octopusdeploy pandoc perl phpstorm postcss prettier pydantic pytest qt quarkus reactrouter readthedocs redux remix rider rubygems rubyonrails scala selenium socketdotio solid sourceforge spring stackblitz stackoverflow strapi stylelint sublimetext symfony tailwindcss threedotjs turborepo vitest vivaldi vulkan webflow w3schools xml zig
+智能与自动化 anthropic arduino arxiv claudecode cline coderabbit crewai deepl elevenlabs googleassistant googlehome googlescholar imagej lmstudio mediapipe micropython nvidia octoprint openrouter philipshue platformio ray replicate roon ros sonos streamlit v0 vllm weightsandbiases wikipedia wolfram zigbee
+办公与协作 actualbudget alfred alternativeto apacheopenoffice asana basecamp behance bigbluebutton budibase caldotcom calendly chatwoot cinny clickup clockify coda contentful coursera discourse dovecot dribbble drupal duolingo feedly flipboard google googlechat googleclassroom googleearth googleforms googlekeep googlemaps googlenews googleslides googletasks googletranslate grammarly hackmd hoppscotch hubspot imgur instapaper intercom jabber joomla kakaotalk line linktree loom mailchimp mailgun mailtrap medium messenger paypal penpot pocketbase protoncalendar quora snapchat squarespace stackexchange stripe substack surveymonkey teamspeak threads tuta typeform udemy viber wire wix x zendesk zoho
 """
 LABELS = {
     'qbittorrent':'qBittorrent', 'radarr':'Radarr', 'sonarr':'Sonarr',
@@ -74,6 +83,34 @@ SEARCH = {
     'n8n':'工作流', 'nodered':'工作流', 'wechat':'微信', 'telegram':'电报 TG',
     'obsidian':'黑曜石 笔记', 'notion':'笔记', 'joplin':'笔记', 'logseq':'笔记',
     'evernote':'印象笔记', 'bookstack':'知识库', 'wikidotjs':'知识库 WikiJS',
+    'androidstudio':'安卓开发', 'homebrew':'酿酒 包管理', 'iterm2':'终端',
+    'tmux':'终端', 'alacritty':'终端', 'kde':'桌面', 'gnome':'桌面',
+    'adblock':'去广告', 'adblockplus':'去广告', 'adaway':'去广告',
+    'cloudflarepages':'CF 托管', 'cloudflareworkers':'CF 函数',
+    'teamviewer':'远程桌面', 'anydesk':'远程控制', 'googleauthenticator':'谷歌验证器',
+    'kaspersky':'卡巴斯基', 'virustotal':'病毒检测', 'openstreetmap':'地图 OSM',
+    'lastpass':'密码库', 'passbolt':'密码库', 'dashlane':'密码库',
+    'googlecloud':'谷歌云 GCP', 'cloudron':'应用管理', 'coolify':'部署',
+    'apacheguacamole':'堡垒机 远程桌面', 'borgbackup':'备份',
+    'googleanalytics':'谷歌统计 GA', 'googlebigquery':'谷歌大数据',
+    'googlecolab':'AI 谷歌', 'googlephotos':'谷歌相册', '7zip':'压缩 解压',
+    'calibreweb':'电子书 阅读', 'newpipe':'视频', 'pocketcasts':'播客',
+    'applemusic':'苹果音乐', 'applepodcasts':'苹果播客', 'appletv':'苹果电视',
+    'bittorrent':'BT 下载', 'facebook':'脸书', 'instagram':'照片 IG',
+    'gimp':'修图', 'inkscape':'矢量 绘图', 'krita':'绘画', 'foobar2000':'音乐',
+    'kdenlive':'视频剪辑', 'unrealengine':'虚幻引擎 UE', 'epicgames':'游戏平台',
+    'apachetomcat':'服务器', 'goland':'Go IDE', 'eclipseide':'Java IDE',
+    'phpstorm':'PHP IDE', 'dotnet':'.NET', 'mermaid':'流程图', 'leetcode':'力扣',
+    'gnometerminal':'终端', 'gitbook':'文档', 'sublimetext':'代码编辑器',
+    'googlehome':'智能家居', 'googlescholar':'谷歌学术', 'nvidia':'英伟达 GPU',
+    'anthropic':'AI', 'claudecode':'AI 编程', 'cline':'AI 编程', 'lmstudio':'AI 本地大模型',
+    'openrouter':'AI 大模型', 'vllm':'AI 推理', 'deepl':'翻译', 'wikipedia':'维基百科',
+    'actualbudget':'记账', 'apacheopenoffice':'办公套件', 'google':'谷歌 搜索',
+    'googlemaps':'谷歌地图', 'googleearth':'谷歌地球', 'googletranslate':'谷歌翻译',
+    'googlekeep':'谷歌笔记', 'googleforms':'谷歌表单', 'googleslides':'谷歌幻灯片',
+    'googletasks':'谷歌任务', 'googlechat':'谷歌聊天', 'googlenews':'谷歌新闻',
+    'googleclassroom':'谷歌课堂', 'duolingo':'多邻国', 'feedly':'订阅 RSS',
+    'x':'推特 Twitter', 'mailgun':'邮箱', 'mailtrap':'邮箱', 'dovecot':'邮件',
     'gmail':'谷歌邮箱', 'protonmail':'邮箱', 'roundcube':'邮箱',
     'thunderbird':'雷鸟 邮件', 'googledocs':'谷歌文档', 'googlesheets':'谷歌表格',
     'googlecalendar':'谷歌日历', 'zoom':'视频会议', 'googlemeet':'谷歌会议',
@@ -129,12 +166,14 @@ def generate(archive):
             guide='[指南]('+item['guidelines']+')' if item.get('guidelines') else '—'
             notes.append(f"| [{name}]({item['source']}) | {license_id} | {guide} |")
     for k in ('id','name','path'):
-        assert len(set(i[k] for i in icons))==len(icons)==300, (k,len(icons))
+        assert len(set(i[k] for i in icons))==len(icons)==800, (k,len(icons))
     js=',\n'.join(json.dumps(i,ensure_ascii=False,separators=(',',':')) for i in icons)
-    Path('web/brands.js').write_text('// Simple Icons '+VERSION+' · licenses/brands.md\nconst brandIcons=[\n'+js+'\n]\n')
+    output=Path('review/release-021/base.js')
+    output.parent.mkdir(parents=True,exist_ok=True)
+    output.write_text('// Simple Icons '+VERSION+' · licenses/brands.md\nconst brandIcons=[\n'+js+'\n]\n')
     Path('licenses/brands.md').write_text('\n'.join(notes)+'\n')
     for name in ('LICENSE','DISCLAIMER'):
         Path('licenses/brands-'+name+'.md').write_bytes(files['package/'+name+'.md'])
-    print('300 unique icon names, IDs and SVG paths validated')
+    print('800 unique icon names, IDs and SVG paths validated')
 if __name__=='__main__':
     generate(Path(sys.argv[1]))
