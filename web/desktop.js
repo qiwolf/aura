@@ -44,9 +44,7 @@ function initial(i){
 }
 function load(){
  edit=false;folder='';historyList=[];dismiss();pop.replaceChildren()
- apps=copy(catalog.apps)
- byID=new Map(apps.map(a=>[a.id,a]))
- all=apps.map(a=>a.id)
+ setApps(copy(catalog.apps))
  data=labels.map((_,i)=>{
    const saved=catalog.layouts?.[viewKey(i)]
    if(!saved)return initial(i)
@@ -59,6 +57,11 @@ function load(){
  })
  nav.querySelectorAll('button').forEach((b,i)=>b.dataset.tab=i)
  organize.disabled=!apps.length
+}
+function setApps(list){
+ apps=list
+ byID=new Map(apps.map(a=>[a.id,a]))
+ all=apps.map(a=>a.id)
 }
 function drawLayout(){
  const custom=!!catalog.layouts?.[viewKey(tab)]&&members(tab).length>0
@@ -81,7 +84,7 @@ function sorted(a,order){return [...a].sort((x,y)=>order==='new'?newest(y)-newes
 
 function head(){
  align()
- controls.innerHTML=edit?btn('undo',ico('undo'),'round','aria-label="撤销" title="撤销" '+(historyList.length?'':'disabled'))+btn('cancel','取消','action')+btn('done','完成','primary'):''
+ controls.innerHTML=edit?btn('undo',ico('undo'),'round','aria-label="撤销" title="撤销" '+(historyList.length?'':'disabled'))+btn('add','添加','action')+btn('cancel','取消','action')+btn('done','完成','primary'):''
  const d=desk(),mode={auto:'自动布局',free:'自由布局',fixed:'每行 '+d.cols+' 个'}[d.mode]
  tools.innerHTML=edit?'<div class="tools">'+btn('layout',ico('grid')+mode+ico('down'))+'<i class="sep"></i>'+btn('sort',ico('sort')+({manual:'排序',asc:'名称升序',desc:'名称降序',new:'最近添加'}[d.order]))+'<i class="sep"></i>'+btn('settings',ico('more'),'','aria-label="更多布局设置"')+'</div>':''
 }
@@ -130,10 +133,17 @@ function mount(root){
    node.classList.add('tile')
    node.dataset.id=id
    node.setAttribute('aria-label',label(id))
-   slot.replaceWith(node)
+   if(edit&&byID.has(id)){
+     const holder=el('div',null,'editable-app')
+     const removeButton=button('',()=>requestRemoval(id),'remove-app')
+     removeButton.innerHTML=ico('close')
+     removeButton.setAttribute('aria-label',(tab===0?'移除':'删除')+label(id))
+     holder.append(node,removeButton)
+     slot.replaceWith(holder)
+   }else slot.replaceWith(node)
  }
 }
-function layout(){
+function layout(reveal){
  const d=desk(),phone=innerWidth<=760,free=d.mode==='free'
  let list=topIds()
  const ordered=d.order!=='manual'
@@ -166,6 +176,10 @@ function layout(){
  let fit=Math.max(1,Math.floor((space+gap)/stride))
  if(lines.length>fit)fit=Math.max(1,Math.floor((space+gap-46)/stride))
  limit=fit;pages=Math.max(1,Math.ceil(lines.length/limit));page=Math.min(page,pages-1)
+ if(reveal){
+   const index=lines.findIndex(line=>line.items.includes(reveal))
+   if(index>=0)page=Math.floor(index/limit)
+ }
  screenLines=lines.slice(page*limit,(page+1)*limit)
 }
 function pager(n,p,prefix){
@@ -181,11 +195,11 @@ function flip(old){
   if(a.width&&b.width)animate(t,[{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)'},{transform:'none'}],380)
  }
 }
-function render(motion=false){
+function render(motion=false,reveal){
  stopPageMotion?.()
  const old=motion?positions():null
  document.body.classList.toggle('organizing',edit)
- head();layout()
+ head();layout(reveal)
  const split=idx=>'<div class="between" data-break="'+idx+'">'+(edit?btn('split',ico('plus'),'new','aria-label="在此插入新行"'):'')+'</div>'
  board.innerHTML=screenLines.map((r,k)=>{
  const index=k+page*limit
@@ -207,14 +221,56 @@ function start(){
  if(edit||busy||!catalog||dialog.open)return
  historyList=[];edit=true;search.value=''
  for(const group of catalog.groups){
-   if(labels.includes(group))continue
-   const index=labels.push(group)-1
-   data.push(initial(index))
-   const b=button(group,()=>switchTo(index))
-   b.dataset.tab=index
-   nav.append(b)
+   ensureGroup(group)
  }
  draw()
+}
+function ensureGroup(group){
+ if(labels.includes(group))return
+ const index=labels.push(group)-1
+ data.push(initial(index))
+ const b=button(group,()=>switchTo(index))
+ b.dataset.tab=index
+ nav.append(b)
+}
+function addApp(app){
+ dialog.close()
+ mark()
+ ensureGroup(app.group)
+ setApps([...apps,app])
+ const group=labels.indexOf(app.group)
+ for(const i of app.favorite?[0,1,group]:[1,group]){
+   const d=data[i]
+   if(d.mode==='free'||!d.rows.length)d.rows.push(row([app.id]))
+   else d.rows.at(-1).items.push(app.id)
+ }
+ if(tab!==1&&tab!==group&&!(tab===0&&app.favorite))tab=group
+ render(false,app.id)
+ toast('已添加「'+app.name+'」，点击完成保存')
+}
+function detach(d,id){
+ for(const r of d.rows)r.items=r.items.filter(k=>k!==id)
+ for(const f of Object.values(d.folders))f.items=f.items.filter(k=>k!==id)
+ compact(d)
+}
+function requestRemoval(id){
+ if(!edit||busy||drag||!byID.has(id)||performance.now()<blockClick)return
+ const name=label(id)
+ function apply(unstar){
+   if(dialog.open)dialog.close()
+   change(()=>{
+     if(unstar){
+       byID.get(id).favorite=false
+       detach(data[0],id)
+     }else{
+       setApps(apps.filter(app=>app.id!==id))
+       for(const d of data)detach(d,id)
+     }
+   })
+   toast('「'+name+'」'+(unstar?'已取消常用':'已移除')+'，可撤销，点击完成保存')
+ }
+ if(tab!==0)return apply(false)
+ showRemoval(name,()=>apply(true),()=>apply(false))
 }
 async function finish(ok){
  if(busy)return
@@ -227,19 +283,20 @@ async function finish(ok){
  })
  document.body.classList.add('saving-layout')
  try{
-   await save({apps,layouts},()=>notify('桌面布局已保存'))
+   const groups=[...new Set([...catalog.groups,...apps.map(a=>a.group)])]
+   await save({apps,layouts,groups},()=>notify('桌面布局已保存'))
  }finally{document.body.classList.remove('saving-layout')}
 }
 function mark(){
- const membership=apps.map(a=>[a.group,!!a.favorite])
- historyList.push({data:copy(data),membership,tab,page,folder,fp})
+ historyList.push({data:copy(data),apps:apps.map(a=>({...a})),tab,page,folder,fp})
  if(historyList.length>30)historyList.shift()
 }
 function undo(){
  const v=historyList.pop();if(!v)return
  ;({data,tab,page,folder,fp}=v)
  data.forEach(d=>Object.setPrototypeOf(d.folders,null))
- apps.forEach((a,i)=>{[a.group,a.favorite]=v.membership[i]})
+ setApps(v.apps)
+ while(labels.length>data.length){labels.pop();nav.lastElementChild.remove()}
  render(true)
 }
 function manual(){
@@ -302,10 +359,11 @@ function closeFolder(){
    if(source)source.querySelector(':scope > span').textContent=label(id)
    if(edit&&historyList.length)controls.querySelector('[data-act=undo]').disabled=false
    source?.setAttribute('aria-label',label(id))
-   folder=''
    layer.remove()
    source?.focus({preventScroll:true})
  }
+ // Release the folder before the inert closing layer passes clicks through.
+ folder=''
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){close();return}
  layer.inert=true
  const start=getComputedStyle(panel)
@@ -406,6 +464,7 @@ document.addEventListener('click',e=>{
  switch(act){
  case 'tile':if(edit&&!folders()[id])itemMenu(a,id);else open(id);break
  case 'edit': case 'folderEdit':start();break
+ case 'add':openEditor({favorite:tab===0},null,addApp);break
  case 'done':finish(true);break
  case 'cancel':finish(false);break
  case 'undo':undo();break
@@ -620,11 +679,7 @@ function moveToTab(id,to){
      if(to===0)app.favorite=true
      else{
        const source=data[labels.indexOf(app.group)]
-       if(source){
-         for(const r of source.rows)r.items=r.items.filter(x=>x!==k)
-         for(const g of Object.values(source.folders))g.items=g.items.filter(x=>x!==k)
-         compact(source)
-       }
+       if(source)detach(source,k)
        app.group=labels[to]
      }
    }

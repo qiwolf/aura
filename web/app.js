@@ -790,12 +790,17 @@ function loginSettings(app,lan,wan) {
   panel.updateBinding()
   return {panel,method,profile,changed}
 }
-function edit(app={},onComplete) {
-  const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:catalog.groups.includes('应用')?'应用':catalog.groups[0]||'应用'))
+function showRemoval(name,unstar,remove) {
+  show('移除「'+name+'」',el('p','取消常用会保留应用。删除应用会从所有分组和图标夹移除它。'),
+    row(button('取消',()=>dialog.close()),button('取消常用',unstar,'primary'),button('删除应用',remove,'danger')))
+}
+function edit(app={},onComplete,addToDesktop) {
+  const availableGroups=addToDesktop?labels.slice(2):catalog.groups
+  const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:availableGroups.includes('应用')?'应用':availableGroups[0]||'应用'))
   name.input.required=group.input.required=true
   const suggestions=el('datalist')
   suggestions.id='groups'
-  for(const g of catalog.groups) suggestions.append(new Option(g,g))
+  for(const g of availableGroups) suggestions.append(new Option(g,g))
   group.input.setAttribute('list','groups')
   const lan=field('内网地址','lan',app.lan,'url'), wan=field('外网地址','wan',app.wan,'url')
   const proxy=field('允许代理','allowProxy',app.allowProxy,'checkbox')
@@ -872,9 +877,10 @@ function edit(app={},onComplete) {
     if(value.loginMode==='direct')value.loginProfile=''
     else if(!Object.hasOwn(loginProfiles,value.loginProfile))return report(new Error('请选择应用类型'))
     if(!value.name||!value.group||['常用','全部'].includes(value.group))return report(new Error('请输入名称和分组，分组不能为“常用”或“全部”'))
-    value.group=catalog.groups.find(g=>g.toLowerCase()===value.group.toLowerCase())||value.group
-    const groups=catalog.groups.includes(value.group)?catalog.groups:[...catalog.groups,value.group]
+    value.group=availableGroups.find(g=>g.toLowerCase()===value.group.toLowerCase())||value.group
     if(!value.lan&&!value.wan)return report(new Error('至少填写一个地址'))
+    if(addToDesktop)return addToDesktop(value)
+    const groups=catalog.groups.includes(value.group)?catalog.groups:[...catalog.groups,value.group]
     save({groups,apps:app.id?catalog.apps.map(a=>a.id===app.id?value:a):[...catalog.apps,value]},()=>{
       if(!app.id&&!onComplete){switchTo(1);page=Math.floor((catalog.apps.length-1)/capacity);draw()}
       if(value.loginMode!=='direct'&&login.changed()){
@@ -888,7 +894,10 @@ function edit(app={},onComplete) {
       else dialog.close()
       notify('已保存')
     })
-  },remove)
+  },remove,addToDesktop?()=>dialog.close():manage)
+  if(addToDesktop){
+    dialog.querySelector('form').prepend(el('small','添加后点「完成」一起保存桌面。需要绑定账号时，保存后再编辑应用。','group-hint'))
+  }
 }
 function backup() {
   const exportButton=button('导出 JSON',()=>{

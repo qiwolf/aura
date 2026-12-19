@@ -5,7 +5,7 @@
 #organize{width:auto;padding:0 15px;font-size:14px}
 #organize svg,.desk-controls svg,#layoutTools svg,.handle svg,.new svg,.pages svg,.soft svg,.vacancy svg{width:18px;height:18px;pointer-events:none}
 .organizing header{height:82px;padding-block:16px}
-.organizing .desk-controls{display:flex;align-items:center;gap:10px;margin-bottom:19px}
+.organizing .desk-controls{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .desk-controls .action{margin:0}
 .desk-controls .round{background:#ffffff14;border:1px solid #ffffff22;border-radius:50%}
 .desk-controls button:disabled{opacity:.45}
@@ -19,14 +19,19 @@
 .saving-layout main,.saving-layout header{pointer-events:none;opacity:.78}
 #layoutTools .tools,.desk-panel,.menu,.desk-panel .soft{background:linear-gradient(125deg,#ffffff19,#ffffff09);border:1px solid #ffffff26;backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);box-shadow:inset 0 1px #ffffff12,0 12px 45px #07062126}
 #layoutTools{max-width:99vw}
-@media(min-width:761px){.organizing main{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);justify-items:center;column-gap:15px}.organizing nav,.organizing #layoutBoard,.organizing #layoutBottom{grid-column:1/-1}.organizing #layoutTools{grid-column:2}.organizing .desk-controls{grid-column:3}.organizing nav{width:max-content;max-width:min(92vw,1000px)}}
+@media(min-width:761px){.organizing main{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);justify-items:center;column-gap:15px}.organizing nav,.organizing #layoutBoard,.organizing #layoutBottom{grid-column:1/-1}.organizing #layoutTools{grid-column:2}.organizing .desk-controls{grid-column:3;align-self:center}.organizing nav{width:max-content;max-width:min(92vw,1000px)}}
 #layoutTools .tools,.desk-row,.between,.pages,.popup,.desk-panel .flex{display:flex;align-items:center;justify-content:center}
-#layoutTools .tools{border-radius:25px;padding:4px 9px;margin-bottom:16px;gap:2px}
+#layoutTools .tools{border-radius:25px;padding:4px 9px;margin:0 0 16px;gap:2px}
 #layoutTools button{font-size:14px;height:36px;padding:0 13px}
 #layoutTools button:hover,.menu button:hover,.handle:hover,.new:hover{background:#ffffff14}
 .sep{width:1px;height:20px;background:#ffffff26;margin:0 3px}
 #layoutBoard{position:relative;width:100vw;max-width:100vw}
 .desk-row{margin:auto;position:relative;width:min(var(--wide),96%);justify-content:var(--align,center)}
+.editable-app{position:relative;min-width:0}
+.editable-app .remove-app{position:absolute;left:calc(50% - var(--size)/2 - 10px);top:-10px;width:26px;height:26px;padding:0;display:grid;place-items:center;z-index:2;border-radius:50%;color:white;background:transparent;touch-action:manipulation}
+.remove-app svg{width:19px;height:19px;padding:3px;border-radius:50%;background:#494661;border:1px solid #ffffff70;box-shadow:0 1px 5px #0b092b77;stroke-width:2.6;pointer-events:none}
+.remove-app:hover svg,.remove-app:focus-visible svg{background:#b33456}
+.dragging .remove-app{visibility:hidden}
 .slot{flex:none;width:var(--pitch);min-width:0;position:relative}
 .app.tile{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;position:relative;border-radius:16px;line-height:20px}
 .app.tile>span{max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
