@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
@@ -119,5 +120,80 @@ func TestEasyTierScope(t *testing.T) {
 		} else if rec.Body.String() != "original" {
 			t.Fatal("unexpected rewrite")
 		}
+	}
+}
+
+func TestAutomaticGatewayCatalog(t *testing.T) {
+	s := &server{dir: t.TempDir(), catalog: Catalog{CIDRs: []string{}, Apps: []App{}}}
+	site := &adminSite{}
+	site.current.Store(&provider{sessions: map[string]time.Time{"sid": time.Now()}})
+	path := s.dir + "/gateway.json"
+	if err := os.WriteFile(path, []byte(`{"Portal":"portal.example.test","Secret":"`+randomID()+`","Domain":"apps.example.test","AllowedCIDRs":["10.20.30.0/24"]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	g, err := loadGateway(path, s, site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.gateway = g
+	put := func(apps []App, status int) {
+		t.Helper()
+		data, err := json.Marshal(View{Catalog: Catalog{CIDRs: []string{}, Apps: apps}, Version: s.catalog.version()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := httptest.NewRecorder()
+		s.catalogAPI(w, httptest.NewRequest("PUT", "/api/catalog", strings.NewReader(string(data))))
+		if w.Code != status {
+			t.Fatalf("status %d: %s", w.Code, w.Body.String())
+		}
+		if status == 200 {
+			var v View
+			if json.Unmarshal(w.Body.Bytes(), &v) != nil || !v.AutoProxy || len(apps) > 0 && apps[0].AllowProxy && (len(v.ProxyApps) != 1 || v.ProxyApps[0] != "demo") {
+				t.Fatal("bad gateway view")
+			}
+		}
+	}
+	a := App{ID: "demo", Name: "Demo", Group: "Lab", LAN: "http://10.20.30.41:8080", AllowProxy: true}
+	put([]App{a}, 200)
+	original := g.Routes[a.ID]
+	if !regexp.MustCompile(`^a-[a-f0-9]{24}\.apps\.example\.test$`).MatchString(original.Host) {
+		t.Fatal("host")
+	}
+	fresh, err := loadGateway(path, s, site)
+	if err != nil || fresh.Routes[a.ID].Host != original.Host {
+		t.Fatal("unstable host")
+	}
+	r := httptest.NewRequest("GET", "/go/demo", nil)
+	r.AddCookie(&http.Cookie{Name: sessionName, Value: "sid"})
+	if !g.launch(httptest.NewRecorder(), r, a.ID) {
+		t.Fatal("launch")
+	}
+	for _, lan := range []string{"http://127.0.0.1/", "http://10.20.31.2/", "http://example.test/", "http://10.20.30.1/a", "http://10.20.30.1:65536/", "http://user@10.20.30.1/", "http://169.254.169.254/"} {
+		b := a
+		b.LAN = lan
+		put([]App{b}, 400)
+	}
+	b := a
+	b.WAN = "https://public.example.test/"
+	put([]App{b}, 400)
+	if len(g.tickets) != 1 || g.Routes[a.ID] != original || s.catalog.Apps[0] != a {
+		t.Fatal("rejected edit mutated state")
+	}
+	a.LAN = "http://10.20.30.42/"
+	put([]App{a}, 200)
+	if g.Routes[a.ID].Host == original.Host || len(g.tickets) != 0 {
+		t.Fatal("stale authorization")
+	}
+	a.AllowProxy = false
+	put([]App{a}, 200)
+	if len(g.Routes) != 0 {
+		t.Fatal("disabled route")
+	}
+	a.AllowProxy = true
+	put([]App{a}, 200)
+	put([]App{}, 200)
+	if len(g.Routes) != 0 {
+		t.Fatal("deleted route")
 	}
 }

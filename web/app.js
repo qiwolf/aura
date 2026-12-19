@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector)
 const nav = $('nav'), search = $('.search input'), mode = $('header select')
 const tiles = $('.tiles'), dialog = $('dialog'), footer = $('footer')
-const groups = ['主机','网络','存储','监控','开发','影音','应用','AI']
+const legacyOrder = ['主机','网络','存储','监控','开发','影音','应用','AI']
 const builtins = 'proxmox proxmox proxmox portainer docker openwrt adguard-home nginx-proxy-manager cloudflare wireguard synology truenas nextcloud minio immich grafana prometheus uptime-kuma gitea vscode ollama vaultwarden jellyfin qbittorrent home-assistant'.split(' ')
 const colors = 'fb793e fb793e fb793e e849bc 679aff 488eff 72df99 fd786e ff9638 e74464 bbbbbb 289aff 39acff f54b82 fa6e92 ff8833 e85c39 75ff96 8fce57 238df5 bbbbbb 85e8fa 996cff 62c0ff 22c2fc'.split(' ')
 let catalog, tab = 0, page = 0, pages = 0, labels = [], busy = false, timer
@@ -71,12 +71,19 @@ function network() {
   $('#net').textContent = mode.selectedOptions[0].textContent
   $('header label i').style.background = $('#net').textContent.includes('外网') ? '#a4caff' : ''
 }
+// Older catalogs only stored group names on the apps themselves.
+function groupNames(data) {
+  const used=new Set(data.apps.map(a=>a.group))
+  const order=data.groups ?? legacyOrder.filter(g=>used.has(g))
+  return [...new Set([...order,...used])]
+}
 function install(data) {
   const old = labels[tab]
+  data.groups=groupNames(data)
   catalog = data
   document.dispatchEvent(new Event("aura-catalog-change"))
   const present = new Set(data.apps.map(a=>a.group))
-  labels = ['常用','全部',...[...new Set([...groups,...present])].filter(g=>present.has(g))]
+  labels = ['常用','全部',...data.groups.filter(g=>present.has(g))]
   tab = old && labels.includes(old) ? labels.indexOf(old) : (data.apps.some(a=>a.favorite) ? 0 : 1)
   nav.replaceChildren(el('i'),...labels.map((name,i)=>button(name,()=>switchTo(i))))
   $('header button').disabled = false
@@ -93,7 +100,8 @@ async function refresh() {
     if (busy || snapshot !== catalog || dialog.open) return
     if (snapshot && (data.network !== snapshot.network || data.publicGateway !== snapshot.publicGateway)) mode.value = 'auto'
     if (!snapshot || data.version !== snapshot.version || data.network !== snapshot.network ||
-        data.publicGateway !== snapshot.publicGateway || JSON.stringify(data.proxyApps)!==JSON.stringify(snapshot.proxyApps)) install(data)
+        data.publicGateway !== snapshot.publicGateway || data.autoProxy !== snapshot.autoProxy ||
+        JSON.stringify(data.proxyApps)!==JSON.stringify(snapshot.proxyApps)) install(data)
   } catch (e) {
     if (!catalog) tiles.replaceChildren(empty('目录加载失败','重试',refresh))
     report(e)
@@ -104,7 +112,7 @@ async function save(changes, after = () => dialog.close()) {
   busy = true
   dialog.inert = true
   try {
-    const {publicGateway,proxyApps,...editable}=catalog
+    const {publicGateway,proxyApps,autoProxy,...editable}=catalog
     install(await api('/api/catalog','PUT',{...editable,...changes}))
     after()
   } catch(e) {report(e)}
@@ -519,6 +527,13 @@ function manage() {
     if(e.key==='Enter'){e.preventDefault();list.querySelector('.edit')?.click()}
     if(e.key==='ArrowDown'){e.preventDefault();list.querySelector('.edit')?.focus()}
   }
+  function editFromList(app) {
+    const offset=list.scrollTop
+    edit(app,()=>{
+      manage()
+      $('.choices').scrollTop=offset
+    })
+  }
   for (const a of catalog.apps) {
     const name=el('strong',a.name)
     const meta=el('small')
@@ -533,7 +548,7 @@ function manage() {
       meta.title=[a.group,...details].join(' · ')
     }
     meta.updateBinding()
-    const open=button('',()=>edit(a),'edit')
+    const open=button('',()=>editFromList(a),'edit')
     open.dataset.i=builtins.indexOf(a.icon)
     open.append(entryIcon(a),name)
     const star=button(a.favorite?'★':'☆',()=>{
@@ -548,7 +563,7 @@ function manage() {
     const fields=[a.name,a.group,a.description,a.lan,a.wan].map(normalizeTerm)
     entries.push({node:row(open,star),fields})
   }
-  const tools=row(button('添加应用',()=>edit(),'primary'),button('内网网段',networks),button('备份恢复',backup))
+  const tools=row(button('添加应用',()=>editFromList(),'primary'),button('分组管理',manageGroups),button('内网网段',networks),button('备份恢复',backup))
   tools.classList.add('tools')
   const density=field('首页图标大小','iconSize','','select')
   density.input.id='iconSize'
@@ -574,15 +589,76 @@ function field(text,name,value='',kind='text') {
   else input.value=value
   return {input,label}
 }
-function form(title,fields,submit,extra) {
+function form(title,fields,submit,extra,back=manage) {
   const node=el('form')
   const saveButton=button('保存',null,'primary')
   saveButton.type='submit'
-  const controls=row(button('返回',manage),saveButton)
+  const controls=row(button('返回',back),saveButton)
   if (extra) controls.prepend(extra)
   node.append(...fields,controls)
   node.onsubmit=e=>{e.preventDefault();submit()}
   show(title,node)
+}
+function manageGroups() {
+  const tools=row(button('返回',manage),button('新建分组',()=>editGroup(),'primary'))
+  tools.classList.add('tools')
+  const list=el('div',null,'choices group-list')
+  const counts=new Map()
+  for(const app of catalog.apps)counts.set(app.group,(counts.get(app.group)||0)+1)
+  for(const name of catalog.groups){
+    const count=counts.get(name)||0
+    const label=el('strong',name)
+    label.append(el('small',count+' 个应用'))
+    const item=row(label,button('改名',()=>editGroup(name)),button('删除',()=>removeGroup(name,count),'danger'))
+    list.append(item)
+  }
+  show('分组管理',tools,el('p','空分组可在编辑应用时选择，添加应用后显示在首页。','group-hint'),list)
+  if(!catalog.groups.length)list.append(el('p','还没有分组','manage-empty'))
+}
+function saveGroupChange(groups,from,to) {
+  const selected=from && labels[tab]===from
+  const apps=catalog.apps.map(a=>a.group===from?{...a,group:to}:a)
+  save({groups,apps},()=>{
+    if(selected && labels.includes(to))switchTo(labels.indexOf(to))
+    manageGroups()
+  })
+}
+function editGroup(from) {
+  const name=field('分组名称','groupName',from||'')
+  name.input.required=true
+  form(from?'修改分组名称':'新建分组',[name.label],()=>{
+    const target=name.input.value.trim()
+    if(!target || ['常用','全部'].includes(target))return report(new Error('请输入有效名称，“常用”和“全部”为系统标签'))
+    if(catalog.groups.some(g=>g!==from && g.toLowerCase()===target.toLowerCase()))return report(new Error('分组名称已存在'))
+    if(from===target)return manageGroups()
+    saveGroupChange(from?catalog.groups.map(g=>g===from?target:g):[...catalog.groups,target],from,target)
+  },null,manageGroups)
+  name.input.focus()
+  name.input.select()
+}
+function removeGroup(name,count) {
+  const remaining=catalog.groups.filter(g=>g!==name)
+  if(!count){
+    if(confirm('确认删除空分组「'+name+'」？'))saveGroupChange(remaining,name)
+    return
+  }
+  const hint=el('p','「'+name+'」中有 '+count+' 个应用。删除分组前，请选择接收这些应用的分组。','group-hint')
+  if(!remaining.length){
+    hint.textContent='「'+name+'」中有 '+count+' 个应用，请先新建一个分组来接收它们。'
+    show('删除分组',hint,row(button('返回',manageGroups),button('新建分组',()=>editGroup(),'primary')))
+    return
+  }
+  const dest=field('将应用移至','moveGroup','','select')
+  dest.input.add(new Option('请选择目标分组',''))
+  for(const g of remaining)dest.input.add(new Option(g,g))
+  const remove=button('迁移并删除分组',()=>{
+    if(remaining.includes(dest.input.value))saveGroupChange(remaining,name,dest.input.value)
+  },'danger')
+  remove.disabled=true
+  dest.input.onchange=()=>{remove.disabled=!dest.input.value}
+  const controls=row(button('取消',manageGroups),remove)
+  controls.classList.add('tools')
+  show('删除分组',hint,dest.label,controls)
 }
 function networks() {
   const cidrs=field('内网网段，每行一个 CIDR','cidrs',catalog.cidrs.join('\n'),'textarea')
@@ -646,27 +722,33 @@ function loginSettings(app,lan,wan) {
   panel.updateBinding()
   return {panel,method,profile,changed}
 }
-function edit(app={}) {
-  const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:'应用'))
+function edit(app={},onComplete) {
+  const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:catalog.groups.includes('应用')?'应用':catalog.groups[0]||'应用'))
   name.input.required=group.input.required=true
   const suggestions=el('datalist')
   suggestions.id='groups'
-  for(const g of new Set([...groups,...labels.slice(2)])) suggestions.append(new Option(g,g))
+  for(const g of catalog.groups) suggestions.append(new Option(g,g))
   group.input.setAttribute('list','groups')
   const lan=field('内网地址','lan',app.lan,'url'), wan=field('外网地址','wan',app.wan,'url')
   const proxy=field('允许代理','allowProxy',app.allowProxy,'checkbox')
   const proxyFields=[]
-  if(Array.isArray(catalog.proxyApps)){
+  if(catalog.autoProxy || Array.isArray(catalog.proxyApps)){
     const hint=el('small',null,'proxy-hint')
     hint.id='proxyHint'
     proxy.input.setAttribute('aria-describedby',hint.id)
-    const updateProxy=()=>{
-      const listed=catalog.proxyApps.includes(app.id)
-      const changed=!lan.input.value || lan.input.value.trim()!==app.lan
-      proxy.input.disabled=!listed || changed || !!wan.input.value.trim()
-      if(proxy.input.disabled)proxy.input.checked=false
-      hint.textContent=!listed?'此应用未列入服务器代理名单。':changed?'修改内网地址后需重新配置代理。':
-        wan.input.value?'已设置外网地址，将直接访问并关闭代理。':'从外网经 Aura 访问内网应用，需先登录 Aura。扩展不会自动填写账号。'
+    const updateProxy=event=>{
+      const address=lan.input.value.trim()
+      let reason=''
+      if(wan.input.value.trim())reason='外网地址优先直连。清空外网地址后可开启代理。'
+      else if(!address)reason='请先填写内网地址。'
+      else if(!catalog.autoProxy){
+        if(!catalog.proxyApps.includes(app.id))reason='此应用未列入服务器代理名单。'
+        else if(address!==app.lan)reason='修改内网地址后需重新配置代理。'
+      }
+      proxy.input.disabled=!!reason
+      if(reason || event?.target===lan.input)proxy.input.checked=false
+      hint.textContent=reason || (catalog.autoProxy?'仅支持允许网段内的 IP 根地址。':'')+
+        '从外网经 Aura 访问需先登录 Aura，扩展不会自动填写账号。'
     }
     for(const f of [lan,wan])f.input.addEventListener('input',updateProxy)
     updateProxy()
@@ -707,7 +789,7 @@ function edit(app={}) {
   if(icon.input.value.startsWith('brand-'))loadBrands().then(update).catch(()=>{})
   icon.input.onchange=name.input.oninput=update
   const remove=app.id && button('删除',()=>{
-    if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)})
+    if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)},onComplete)
   },'danger')
   form(app.id?'编辑应用':'添加应用',[icons,row(name.label,group.label),suggestions,lan.label,wan.label,...proxyFields,login.panel,description.label,favorite.label],()=>{
     if(extract.disabled)return report(new Error('请等待图标提取完成'))
@@ -719,26 +801,29 @@ function edit(app={}) {
     if(value.loginMode==='direct')value.loginProfile=''
     else if(!Object.hasOwn(loginProfiles,value.loginProfile))return report(new Error('请选择应用类型'))
     if(!value.name||!value.group||['常用','全部'].includes(value.group))return report(new Error('请输入名称和分组，分组不能为“常用”或“全部”'))
+    value.group=catalog.groups.find(g=>g.toLowerCase()===value.group.toLowerCase())||value.group
+    const groups=catalog.groups.includes(value.group)?catalog.groups:[...catalog.groups,value.group]
     if(!value.lan&&!value.wan)return report(new Error('至少填写一个地址'))
-    save({apps:app.id?catalog.apps.map(a=>a.id===app.id?value:a):[...catalog.apps,value]},()=>{
-      if(!app.id){switchTo(1);page=Math.floor((catalog.apps.length-1)/capacity);draw()}
+    save({groups,apps:app.id?catalog.apps.map(a=>a.id===app.id?value:a):[...catalog.apps,value]},()=>{
+      if(!app.id&&!onComplete){switchTo(1);page=Math.floor((catalog.apps.length-1)/capacity);draw()}
       if(value.loginMode!=='direct'&&login.changed()){
-        edit(catalog.apps.find(a=>a.id===value.id))
+        edit(catalog.apps.find(a=>a.id===value.id),onComplete)
         const panel=dialog.querySelector('.login-settings')
         panel.prepend(el('strong','应用设置已保存'))
         panel.scrollIntoView({block:'center'})
         return
       }
-      dialog.close()
+      if(onComplete)onComplete()
+      else dialog.close()
       notify('已保存')
     })
   },remove)
 }
 function backup() {
   const exportButton=button('导出 JSON',()=>{
-    const {apps,cidrs}=catalog
+    const {apps,cidrs,groups}=catalog
     const link=el('a')
-    link.href=URL.createObjectURL(new Blob([JSON.stringify({apps,cidrs},null,2)],{type:'application/json'}))
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({apps,cidrs,groups},null,2)],{type:'application/json'}))
     link.download='Aura.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),1000)
@@ -749,14 +834,14 @@ function backup() {
     const file=picker.files[0]
     if(!file)return
     try {
-      const {apps,cidrs}=JSON.parse(await file.text())
-      if(!Array.isArray(apps)||!Array.isArray(cidrs))throw new Error('无效的备份文件')
+      const {apps,cidrs,groups}=JSON.parse(await file.text())
+      if(!Array.isArray(apps)||!Array.isArray(cidrs)||(groups!==undefined&&!Array.isArray(groups)))throw new Error('无效的备份文件')
       for(const app of apps) delete app.allowProxy
-      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录并关闭代理授权。确定恢复？'))save({apps,cidrs})
+      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录并关闭代理授权。确定恢复？'))save({apps,cidrs,groups:groupNames({apps,groups})})
     } catch(err) {report(err)}
     picker.value=''
   }
-  show('备份恢复',el('p','备份包含应用地址、内网网段、登录方式及图标名称。扩展绑定的账号、密码和图标文件不在备份中。'),row(exportButton,button('导入 JSON',()=>picker.click())),picker)
+  show('备份恢复',el('p','备份包含分组、应用地址、内网网段、登录方式及图标名称。扩展绑定的账号、密码和图标文件不在备份中。'),row(exportButton,button('导入 JSON',()=>picker.click())),picker)
 }
 mode.onchange=()=>{network();draw()}
 search.oninput=()=>{page=0;draw()}

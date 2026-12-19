@@ -47,10 +47,12 @@ type App struct {
 	LoginProfile string `json:"loginProfile,omitempty"`
 }
 type Catalog struct {
-	CIDRs []string `json:"cidrs"`
-	Apps  []App    `json:"apps"`
+	CIDRs  []string `json:"cidrs"`
+	Apps   []App    `json:"apps"`
+	Groups []string `json:"groups,omitempty"`
 }
 type View struct {
+	AutoProxy     bool     `json:"autoProxy,omitempty"`
 	ProxyApps     []string `json:"proxyApps,omitempty"`
 	PublicGateway bool     `json:"publicGateway,omitempty"`
 	Catalog
@@ -100,6 +102,17 @@ func validate(c Catalog) error {
 		if _, err := netip.ParsePrefix(s); err != nil {
 			return errors.New("请填写有效的 CIDR 网段")
 		}
+	}
+	groupNames := make(map[string]bool, len(c.Groups))
+	for _, name := range c.Groups {
+		if name == "" || name != strings.TrimSpace(name) || name == "常用" || name == "全部" {
+			return errors.New("分组名称不能为空、含首尾空格或使用常用、全部")
+		}
+		folded := strings.ToLower(name)
+		if groupNames[folded] {
+			return errors.New("分组名称重复")
+		}
+		groupNames[folded] = true
 	}
 	seen := map[string]bool{}
 	for i, a := range c.Apps {
@@ -207,11 +220,10 @@ func (s *server) catalogAPI(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "目录已更新，请刷新后重试", 409)
 			return
 		}
-		for _, a := range in.Apps {
-			if a.AllowProxy && !s.gateway.eligible(a) {
-				http.Error(w, "此地址未授权代理", 400)
-				return
-			}
+		routes, err := s.gateway.prepare(in.Catalog)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
 		}
 		if save(s.dir, in.Catalog) != nil {
 			http.Error(w, "保存目录失败", 500)
@@ -219,14 +231,14 @@ func (s *server) catalogAPI(w http.ResponseWriter, r *http.Request) {
 		}
 		s.catalog = in.Catalog
 		if s.gateway != nil {
-			s.gateway.prune()
+			s.gateway.publish(routes)
 		}
 	} else {
 		s.mu.RLock()
 		defer s.mu.RUnlock()
 	}
 	w.Header().Set("Content-Type", "application/json")
-	v := View{Catalog: s.catalog, Network: s.catalog.network(r.RemoteAddr), Icons: s.icons(), Version: s.catalog.version(), PublicGateway: r.Context().Value(edgeRequest{}) == true}
+	v := View{AutoProxy: s.gateway != nil && s.gateway.Domain != "", Catalog: s.catalog, Network: s.catalog.network(r.RemoteAddr), Icons: s.icons(), Version: s.catalog.version(), PublicGateway: r.Context().Value(edgeRequest{}) == true}
 	if v.PublicGateway {
 		v.Network = "外网"
 	}
@@ -434,7 +446,7 @@ func main() {
 	}
 	raw, err := os.ReadFile(filepath.Join(*dir, "catalog.json"))
 	if os.IsNotExist(err) {
-		s.catalog = Catalog{[]string{"127.0.0.1/32"}, []App{}}
+		s.catalog = Catalog{CIDRs: []string{"127.0.0.1/32"}, Apps: []App{}}
 	} else if err != nil || json.Unmarshal(raw, &s.catalog) != nil {
 		log.Fatal("读取目录失败")
 	}

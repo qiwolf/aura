@@ -8,11 +8,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
 func TestDirectory(t *testing.T) {
-	s := server{dir: t.TempDir(), host: "local", catalog: Catalog{[]string{"10.2.0.0/16", "fd00::/8"}, []App{{ID: "p1", Name: "PVE01", Group: "主机", LAN: "https://inside.example:8006/app/#desk", WAN: "https://outside.example/"}, {ID: "p2", Name: "NAS", Group: "存储", LAN: "http://nas.example/"}, {ID: "p3", Name: "Web", Group: "应用", WAN: "https://web.example/"}}}}
+	s := server{dir: t.TempDir(), host: "local", catalog: Catalog{CIDRs: []string{"10.2.0.0/16", "fd00::/8"}, Apps: []App{{ID: "p1", Name: "PVE01", Group: "主机", LAN: "https://inside.example:8006/app/#desk", WAN: "https://outside.example/"}, {ID: "p2", Name: "NAS", Group: "存储", LAN: "http://nas.example/"}, {ID: "p3", Name: "Web", Group: "应用", WAN: "https://web.example/"}}}}
 	h := s.handler()
 	do := func(method, path, remote string, body []byte, code int) []byte {
 		t.Helper()
@@ -62,9 +63,48 @@ func TestDirectory(t *testing.T) {
 	if err := json.Unmarshal(raw, &saved); err != nil || len(saved.Apps) == 0 || saved.Apps[0] != view.Apps[0] {
 		t.Fatal("login preferences were not persisted")
 	}
+	// A legacy catalog has no group list. Adding an empty group must change
+	// the version even when every application is unchanged.
+	view.Version = saved.version()
+	view.Groups = []string{"主机", "存储", "应用", "预留"}
+	b, _ = json.Marshal(view)
+	var updated View
+	if err := json.Unmarshal(do("PUT", "/api/catalog", "", b, 200), &updated); err != nil {
+		t.Fatal(err)
+	}
+	if updated.Version == view.Version || !slices.Equal(updated.Groups, view.Groups) {
+		t.Fatal("group-only update did not change the catalog version or preserve group order")
+	}
+	do("PUT", "/api/catalog", "", b, 409)
+	raw, e = os.ReadFile(filepath.Join(s.dir, "catalog.json"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	var reopened Catalog
+	if err := json.Unmarshal(raw, &reopened); err != nil || validate(reopened) != nil ||
+		!slices.Equal(reopened.Groups, view.Groups) || !slices.Equal(reopened.Apps, view.Apps) ||
+		reopened.version() != updated.Version {
+		t.Fatal("catalog did not preserve empty groups and existing applications")
+	}
 	for _, bad := range []string{"javascript:alert(1)", "https://user:pass@localhost/", "https://example.org/?token=test", "//example.org", "http://bad\\url/"} {
 		if validURL(bad) {
 			t.Fatal(bad)
+		}
+	}
+}
+
+func TestCatalogGroupNames(t *testing.T) {
+	c := Catalog{CIDRs: []string{}, Apps: []App{}}
+	for _, groups := range [][]string{nil, {}, {"家庭", "Media"}} {
+		c.Groups = groups
+		if err := validate(c); err != nil {
+			t.Errorf("rejected groups %q: %v", groups, err)
+		}
+	}
+	for _, groups := range [][]string{{""}, {"  "}, {" 研发"}, {"研发　"}, {"常用"}, {"全部"}, {"影音", "影音"}, {"NAS", "nas"}} {
+		c.Groups = groups
+		if err := validate(c); err == nil {
+			t.Errorf("accepted invalid groups %q", groups)
 		}
 	}
 }

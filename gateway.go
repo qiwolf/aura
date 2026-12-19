@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"crypto/subtle"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"html/template"
@@ -33,6 +36,7 @@ type route struct {
 	proxy           *httputil.ReverseProxy
 }
 type grant struct {
+	target  *route
 	id, sid string
 	until   time.Time
 	ctx     context.Context
@@ -40,6 +44,9 @@ type grant struct {
 }
 type gateway struct {
 	Portal, Secret    string
+	Domain, CAFile    string
+	AllowedCIDRs      []netip.Prefix
+	fixed             map[string]*route
 	Routes            map[string]*route
 	site              *adminSite
 	srv               *server
@@ -55,8 +62,18 @@ func loadGateway(path string, s *server, site *adminSite) (*gateway, error) {
 	g := &gateway{site: site, srv: s, tickets: map[string]*grant{}, sessions: map[string]*grant{}}
 	bad := errors.New("invalid gateway configuration")
 	dns := regexp.MustCompile("^[a-z0-9-]+([.][a-z0-9-]+)+$")
-	if json.Unmarshal(raw, g) != nil || !dns.MatchString(g.Portal) || len(g.Secret) < 32 || len(g.Routes) == 0 {
+	if json.Unmarshal(raw, g) != nil || !dns.MatchString(g.Portal) || len(g.Secret) < 32 || (len(g.Routes) == 0 && g.Domain == "") {
 		return nil, bad
+	}
+	if g.Domain != "" {
+		if !dns.MatchString(g.Domain) || len(g.Domain) > 226 || len(g.AllowedCIDRs) == 0 {
+			return nil, bad
+		}
+		for _, p := range g.AllowedCIDRs {
+			if !p.IsValid() || p != p.Masked() || !p.Addr().IsPrivate() {
+				return nil, bad
+			}
+		}
 	}
 	seen := map[string]bool{g.Portal: true}
 	for id, t := range g.Routes {
@@ -76,10 +93,106 @@ func loadGateway(path string, s *server, site *adminSite) (*gateway, error) {
 			return nil, err
 		}
 	}
+	g.fixed = g.Routes
+	if g.Domain != "" {
+		g.Routes, err = g.prepare(s.catalog)
+		if err != nil {
+			return nil, err
+		}
+	}
 	return g, nil
 }
 
-// Each private CA applies only to its configured HTTPS endpoint.
+// prepare builds a complete immutable snapshot before committing the catalog.
+// Existing fixed endpoints retain their original hostname and TLS settings.
+func (g *gateway) prepare(c Catalog) (map[string]*route, error) {
+	denied := errors.New("代理仅支持允许网段中的私网 IP 根地址，请清空外网地址并检查端口和路径")
+	if g == nil || g.Domain == "" {
+		for _, a := range c.Apps {
+			if a.AllowProxy && !g.eligible(a) {
+				return nil, errors.New("此地址未授权代理")
+			}
+		}
+		if g == nil {
+			return nil, nil
+		}
+		return g.Routes, nil
+	}
+	next := make(map[string]*route)
+	seen := map[string]bool{g.Portal: true}
+	for id, t := range g.fixed {
+		seen[t.Host] = true
+		next[id] = t
+	}
+	for _, a := range c.Apps {
+		if !a.AllowProxy {
+			continue
+		}
+		if a.WAN != "" {
+			return nil, denied
+		}
+		if t := g.fixed[a.ID]; t != nil && t.LAN == a.LAN {
+			continue
+		}
+		u, err := url.Parse(a.LAN)
+		if err != nil || !validURL(a.LAN) || (u.Path != "" && u.Path != "/") || u.RawPath != "" || strings.ContainsAny(a.LAN, "?#") || strings.HasSuffix(u.Host, ":") {
+			return nil, denied
+		}
+		ip, err := netip.ParseAddr(u.Hostname())
+		if err != nil || !ip.IsPrivate() || ip.Zone() != "" || ip.Is4In6() {
+			return nil, denied
+		}
+		if u.Port() != "" {
+			port, e := strconv.ParseUint(u.Port(), 10, 16)
+			if e != nil || port == 0 {
+				return nil, denied
+			}
+		}
+		allowed := false
+		for _, p := range g.AllowedCIDRs {
+			if p.Contains(ip) {
+				allowed = true
+				break
+			}
+		}
+		if !allowed {
+			return nil, denied
+		}
+		mac := hmac.New(sha256.New, []byte(g.Secret))
+		mac.Write([]byte("aura-route-v1\x00" + a.ID + "\x00" + a.LAN))
+		host := "a-" + hex.EncodeToString(mac.Sum(nil)[:12]) + "." + g.Domain
+		if seen[host] {
+			return nil, errors.New("代理域名冲突")
+		}
+		seen[host] = true
+		if old := g.Routes[a.ID]; old != nil && old.Host == host && old.LAN == a.LAN {
+			next[a.ID] = old
+			continue
+		}
+		t := &route{Host: host, LAN: a.LAN}
+		if u.Scheme == "https" {
+			t.CAFile = g.CAFile
+		}
+		if err := t.configure(u); err != nil {
+			return nil, errors.New("代理证书配置无效")
+		}
+		next[a.ID] = t
+	}
+	return next, nil
+}
+
+// Caller holds the catalog write lock. Never mutate a published map.
+func (g *gateway) publish(next map[string]*route) {
+	old := g.Routes
+	g.Routes = next
+	g.prune()
+	for id, t := range old {
+		if next[id] != t && g.fixed[id] != t {
+			t.proxy.Transport.(*http.Transport).CloseIdleConnections()
+		}
+	}
+}
+
 func (t *route) configure(u *url.URL) error {
 	t.proxy = gatewayProxy(u)
 	tr := t.proxy.Transport.(*http.Transport)
@@ -193,7 +306,7 @@ func (g *gateway) active(x *grant) bool {
 	}
 	for _, a := range g.srv.catalog.Apps {
 		if a.ID == x.id {
-			return a.AllowProxy && g.eligible(a)
+			return a.AllowProxy && g.eligible(a) && x.target == g.Routes[a.ID]
 		}
 	}
 	return false
@@ -225,7 +338,7 @@ var postGate = template.Must(template.New("gate").Parse(`<!doctype html><meta ch
 func (g *gateway) launch(w http.ResponseWriter, r *http.Request, id string) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	x := &grant{id: id, sid: cookieVal(r, sessionName), until: time.Now().Add(30 * time.Second)}
+	x := &grant{target: g.Routes[id], id: id, sid: cookieVal(r, sessionName), until: time.Now().Add(30 * time.Second)}
 	if !g.active(x) {
 		return false
 	}
@@ -256,7 +369,7 @@ func (g *gateway) exchange(w http.ResponseWriter, r *http.Request, id string) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	x := g.tickets[ticket]
-	if x == nil || x.id != id || !g.active(x) {
+	if x == nil || x.id != id || !g.active(x) || x.target.Host != r.Host {
 		w.WriteHeader(403)
 		return
 	}
@@ -284,7 +397,10 @@ func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if trusted {
-		for id, t := range g.Routes {
+		g.srv.mu.RLock()
+		routes := g.Routes
+		g.srv.mu.RUnlock()
+		for id, t := range routes {
 			if r.Host != t.Host {
 				continue
 			}
@@ -295,7 +411,7 @@ func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			g.srv.mu.RLock()
 			g.mu.Lock()
 			x := g.sessions[cookieVal(r, gateCookie)]
-			ok := x != nil && x.id == id && g.active(x)
+			ok := x != nil && x.id == id && x.target == t && g.active(x)
 			g.mu.Unlock()
 			g.srv.mu.RUnlock()
 			if !ok {
