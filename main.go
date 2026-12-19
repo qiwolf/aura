@@ -47,9 +47,10 @@ type App struct {
 	LoginProfile string `json:"loginProfile,omitempty"`
 }
 type Catalog struct {
-	CIDRs  []string `json:"cidrs"`
-	Apps   []App    `json:"apps"`
-	Groups []string `json:"groups,omitempty"`
+	CIDRs   []string                 `json:"cidrs"`
+	Apps    []App                    `json:"apps"`
+	Groups  []string                 `json:"groups,omitempty"`
+	Layouts map[string]DesktopLayout `json:"layouts,omitempty"`
 }
 type View struct {
 	AutoProxy     bool     `json:"autoProxy,omitempty"`
@@ -127,7 +128,7 @@ func validate(c Catalog) error {
 			return fmt.Errorf("第 %d 项需要有效的 HTTP(S) 地址，请移除凭据", i+1)
 		}
 	}
-	return nil
+	return c.reconcileLayouts()
 }
 func (c Catalog) network(remote string) string {
 	h, _, _ := net.SplitHostPort(remote)
@@ -373,9 +374,13 @@ func (s *server) handler() http.Handler {
 		if path == "/" {
 			path = "/index.html"
 		}
-		if path != "/index.html" && path != "/veil.webp" && path != "/app.js" && path != "/brands.js" && path != "/finish.css" && !strings.HasPrefix(path, "/assets/") {
-			http.NotFound(w, r)
-			return
+		switch path {
+		case "/index.html", "/veil.webp", "/app.js", "/brands.js", "/finish.css", "/desktop.js", "/desktop.css":
+		default:
+			if !strings.HasPrefix(path, "/assets/") {
+				http.NotFound(w, r)
+				return
+			}
 		}
 		data, e := bundle.ReadFile("web" + path)
 		if strings.HasPrefix(path, "/assets/") {

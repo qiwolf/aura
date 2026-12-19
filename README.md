@@ -1,9 +1,10 @@
 # Aura
 
-[![Build and release](https://github.com/qiwolf/aura/actions/workflows/release.yml/badge.svg)](https://github.com/qiwolf/aura/actions/workflows/release.yml) · [下载发行版](https://github.com/qiwolf/aura/releases) · [开发计划](ROADMAP.md)
+[![Build and release](https://github.com/qiwolf/aura/actions/workflows/release.yml/badge.svg)](https://github.com/qiwolf/aura/actions/workflows/release.yml) · [图文使用教程](docs/guide.md) · [下载发行版](https://github.com/qiwolf/aura/releases) · [开发计划](ROADMAP.md)
 
 Aura 是自托管的 Web 应用导航页。一个 Go 程序包含界面、图标和可选的 Chromium 扩展，不依赖数据库或 Node.js。首次启动为空目录。
 
+- 支持拖拽排序、按名称排列、手动换行和图标夹。桌面布局保存在服务器上，电脑和手机共享。
 - 按分组与常用入口浏览，按 `/` 搜索，回车打开。右击卡片编辑，右上角管理应用、网段和备份。
 - 每个入口可设内外网地址。自动模式按直接连接的来源 IP 匹配 CIDR。内网优先内网地址，缺失时用外网地址。外网优先使用外网地址。默认不代理。手动选择只改变目标地址，不能用作访问控制。
 - 内置单管理员登录、浏览器本地加密账号绑定，支持直接打开、辅助填写和自动提交。
@@ -14,14 +15,18 @@ Aura 是自托管的 Web 应用导航页。一个 Go 程序包含界面、图标
 
 ## 产品截图
 
-![Aura 桌面首页，按常用和分组浏览应用](docs/screenshots/desktop.jpg)
+![Aura 首页，常用应用和图标夹](docs/screenshots/desktop.jpg)
+
+**整理桌面** · 拖到边缘调整顺序，停在图标中央建夹。可逐行设置对齐、换行和留空。
+
+![整理桌面和行设置](docs/screenshots/organize.jpg)
 
 <p align="center">
-  <img src="docs/screenshots/library.jpg" width="65%" alt="应用图标库，按软件名、别名或分类查找图标">
-  <img src="docs/screenshots/mobile.jpg" width="30%" alt="手机首页，同一组应用自动调整为四列">
+  <img src="docs/screenshots/folder.jpg" width="65%" alt="打开图标夹">
+  <img src="docs/screenshots/mobile.jpg" width="30%" alt="手机首页">
 </p>
 
-截图使用示例应用。首次启动后可在「管理应用」中添加自己的入口。
+截图来自演示目录。[跟着教程添加应用、选择图标和整理桌面](docs/guide.md#添加应用)。
 
 ## 二进制运行
 
@@ -54,7 +59,9 @@ chmod +x aura-linux-amd64
 
 升级时保留数据目录。默认认证文件在数据目录的 auth 子目录，包含 admin.json 和 key.pem，请限制访问并安全备份。使用旧版 `-auth` 的实例可继续使用原文件，服务账号需要对所在目录有写入及重命名权限。Linux/macOS 下配置与私钥权限设为 0600，Windows 用 ACL 限制到服务账号。JSON 导出不含认证信息、图标文件或站点账号密码。
 
-## 从 v0.3.0 升级
+## 升级到 v0.5.0
+
+原有目录可以直接使用。第一次整理前沿用原来的首页排版。点「完成」后，布局写入数据目录中的 `catalog.json`。升级后请刷新各设备上的旧页面，再进行编辑。若需回退，使用升级前的程序和配套数据备份。
 
 先备份数据目录、认证文件和网关配置。二进制部署替换程序后沿用原启动参数；容器部署使用新镜像重建容器并挂载原持久卷。重启后重新登录并刷新页面。原有固定路由仍可用，升级不会自动开启代理。需要在网页直接授权新目标时，按[自动分配指南](docs/gateway.md#自动分配推荐)设置域名和目标网段。
 
@@ -64,7 +71,7 @@ chmod +x aura-linux-amd64
 
 打开「管理应用 → 分组管理」新建、改名或删除分组。旧目录会从应用记录中识别已有分组。也可以继续在编辑应用时直接填写新分组名称。「常用」和「全部」是系统标签，不能改名或删除。
 
-空分组会保留在管理列表、应用编辑选项和 JSON 备份中，添加应用后才显示在首页。改名会同步更新组内所有应用。删除有应用的分组时，先选目标分组，再点「迁移并删除分组」。如果只剩一个非空分组，请先新建接收分组。迁移保留应用、地址、常用标记和登录设置。
+空分组会保留在管理列表、应用编辑选项和 JSON 备份中。整理桌面时可以把图标拖入空分组，平时首页只显示已有应用的分组。改名会同步更新组内所有应用。删除有应用的分组时，先选目标分组，再点「迁移并删除分组」。如果只剩一个非空分组，请先新建接收分组。迁移保留应用、地址、常用标记和登录设置。
 
 ## 应用图标
 
@@ -72,16 +79,23 @@ chmod +x aura-linux-amd64
 
 ## 首页布局
 
+点击右上角「整理桌面」，或直接拖动首页图标进入整理模式。网络模式、应用管理、账号管理和退出仍在右上角。升级后请刷新已经打开的页面。
+
+- 拖到图标边缘可调整顺序。拖到另一个图标中心，稍作停留后松开即可建夹。点开图标夹可改名、整理内容，关闭时收回原位。
+- 想让第一行只放三个图标，点第四个图标，选「从这里换行」。行菜单可以调整对齐和留空。若每行都要三个，在布局菜单选择「每行 3 个」。窄屏会自动折行。
+- 「排序」支持名称升序、降序和最近添加。选择「按名称整理一次」后还可以继续手动拖动。拖到分组标签会更改应用所属分组，拖到「常用」会加入常用。
+- 「撤销」可逐步回退，「取消」放弃本次整理，「完成」将布局保存到当前 Aura 服务器。常用、全部和各分组分别排版。同一实例的设备共享布局，JSON 备份也会包含布局。两台独立服务器之间不会自动同步。
+
 在「管理应用 → 首页图标大小」选择自动、小、中或大。设置保存在当前浏览器。自动模式按当前分组或搜索结果数量调整图标、间距、列数和分页。6 个以内用大图标，超过 18 个用小图标，其余用中图标。窗口高度不足 850 像素时，超过 12 个就用小图标。
 
 ## 容器
 
-[Aura 容器镜像](https://github.com/users/qiwolf/packages/container/package/aura) 可免登录拉取。使用 `0.4.0` 固定版本，或用 `latest` 获取最新发行版。示例只发布本机端口，使用持久卷。镜像以 UID/GID 65532 运行，绑定宿主机目录时需给该账号写权限。
+[Aura 容器镜像](https://github.com/users/qiwolf/packages/container/package/aura) 可免登录拉取。使用 `0.5.0` 固定版本，或用 `latest` 获取最新发行版。示例只发布本机端口，使用持久卷。镜像以 UID/GID 65532 运行，绑定宿主机目录时需给该账号写权限。
 
 ```sh
-docker pull ghcr.io/qiwolf/aura:0.4.0
+docker pull ghcr.io/qiwolf/aura:0.5.0
 docker run -d --name aura --restart unless-stopped \
-  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.4.0
+  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.5.0
 ```
 
 容器内默认监听 0.0.0.0:18767，接受的 Host 为 127.0.0.1:18767。覆盖启动命令时请完整传入 `-listen 0.0.0.0 -port 18767 -host 主机名:端口 -data /data` 及所需认证选项，并挂载认证目录。网桥和代理可能改变服务看到的客户端 IP。

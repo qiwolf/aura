@@ -61,8 +61,20 @@ async function api(path='/api/catalog', method='GET', data) {
     account.innerHTML='<svg width="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0116 0v1" stroke-linecap="round"/></svg>'
     $('header button').after(account,logout)
   }
-  if (!response.ok) throw new Error(await response.text() || '请求失败')
-  return response.json()
+  const status=response.status
+  if(status===421)throw new Error('连接到了错误的站点（421），请重新打开 Aura 后重试。')
+  if(!response.ok){
+    // Keep Aura's validation messages, never render a proxy's error page.
+    const type=response.headers.get('Content-Type')||''
+    if(/^text\/plain\b/i.test(type)){
+      const message=(await response.text()).trim()
+      if(message && message.length<=240 && !/<[!?/a-z]/i.test(message))throw new Error(message)
+    }
+    if([502,503,504].includes(status))throw new Error('服务暂时不可用（'+status+'），请稍后重试。')
+    throw new Error('请求失败（'+status+'），请稍后重试。')
+  }
+  try{return await response.json()}
+  catch{throw new Error('服务返回了异常内容，请刷新页面后重试。')}
 }
 function network() {
   if (!catalog) return
@@ -87,17 +99,18 @@ function install(data) {
   tab = old && labels.includes(old) ? labels.indexOf(old) : (data.apps.some(a=>a.favorite) ? 0 : 1)
   nav.replaceChildren(el('i'),...labels.map((name,i)=>button(name,()=>switchTo(i))))
   $('header button').disabled = false
+  desktop.load()
   network()
   draw()
 }
 let refreshing = false
 async function refresh() {
-  if (busy || refreshing || dialog.open) return
+  if (busy || refreshing || desktop.active() || dialog.open) return
   const snapshot = catalog
   refreshing = true
   try {
     const data = await api()
-    if (busy || snapshot !== catalog || dialog.open) return
+    if (busy || snapshot !== catalog || desktop.active() || dialog.open) return
     if (snapshot && (data.network !== snapshot.network || data.publicGateway !== snapshot.publicGateway)) mode.value = 'auto'
     if (!snapshot || data.version !== snapshot.version || data.network !== snapshot.network ||
         data.publicGateway !== snapshot.publicGateway || data.autoProxy !== snapshot.autoProxy ||
@@ -358,6 +371,8 @@ function entryIcon(app) {
 }
 function tile(app) {
   const node=el('a',null,'app')
+  node.dataset.id=app.id
+  node.draggable=false
   node.href='/go/'+encodeURIComponent(app.id)+'?mode='+mode.value
   node.target='_blank'
   if(!app.wan && proxyEnabled(app) && mode.value!=='lan' &&
@@ -420,6 +435,7 @@ function layout(count){
 }
 function draw(resize=false) {
   if (!catalog) return
+  if(desktop.draw())return
   const q=clean(search.value)
   const list=catalog.apps.filter(a=>q ? clean([a.name,a.group,a.description,a.lan,a.wan].join(' ')).includes(q) :
     tab===0 ? a.favorite : tab===1 || a.group===labels[tab])
@@ -618,7 +634,12 @@ function manageGroups() {
 function saveGroupChange(groups,from,to) {
   const selected=from && labels[tab]===from
   const apps=catalog.apps.map(a=>a.group===from?{...a,group:to}:a)
-  save({groups,apps},()=>{
+  const layouts={...catalog.layouts}
+  if(from && layouts['g:'+from]){
+    if(to && !catalog.groups.includes(to))layouts['g:'+to]=layouts['g:'+from]
+    delete layouts['g:'+from]
+  }
+  save({groups,apps,layouts},()=>{
     if(selected && labels.includes(to))switchTo(labels.indexOf(to))
     manageGroups()
   })
@@ -821,9 +842,9 @@ function edit(app={},onComplete) {
 }
 function backup() {
   const exportButton=button('导出 JSON',()=>{
-    const {apps,cidrs,groups}=catalog
+    const {apps,cidrs,groups,layouts}=catalog
     const link=el('a')
-    link.href=URL.createObjectURL(new Blob([JSON.stringify({apps,cidrs,groups},null,2)],{type:'application/json'}))
+    link.href=URL.createObjectURL(new Blob([JSON.stringify({apps,cidrs,groups,layouts},null,2)],{type:'application/json'}))
     link.download='Aura.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),1000)
@@ -834,14 +855,14 @@ function backup() {
     const file=picker.files[0]
     if(!file)return
     try {
-      const {apps,cidrs,groups}=JSON.parse(await file.text())
+      const {apps,cidrs,groups,layouts={}}=JSON.parse(await file.text())
       if(!Array.isArray(apps)||!Array.isArray(cidrs)||(groups!==undefined&&!Array.isArray(groups)))throw new Error('无效的备份文件')
       for(const app of apps) delete app.allowProxy
-      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录并关闭代理授权。确定恢复？'))save({apps,cidrs,groups:groupNames({apps,groups})})
+      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录并关闭代理授权。确定恢复？'))save({apps,cidrs,layouts,groups:groupNames({apps,groups})})
     } catch(err) {report(err)}
     picker.value=''
   }
-  show('备份恢复',el('p','备份包含分组、应用地址、内网网段、登录方式及图标名称。扩展绑定的账号、密码和图标文件不在备份中。'),row(exportButton,button('导入 JSON',()=>picker.click())),picker)
+  show('备份恢复',el('p','备份包含桌面布局、图标夹、分组、应用地址、内网网段、登录方式及图标名称。扩展绑定的账号、密码和图标文件不在备份中。'),row(exportButton,button('导入 JSON',()=>picker.click())),picker)
 }
 mode.onchange=()=>{network();draw()}
 search.oninput=()=>{page=0;draw()}
@@ -853,7 +874,7 @@ dialog.onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
 }
 document.onkeydown=e=>{
-  if(!catalog||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||document.activeElement===mode)return
+  if(!catalog||desktop.active()||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||document.activeElement===mode)return
   if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus()}
   if(e.key==='Escape'){switchTo(tab);search.blur()}
   if(e.key==='Enter'&&document.activeElement===search){e.preventDefault();$('.app')?.click()}
@@ -872,6 +893,7 @@ tiles.ontouchend=e=>{
     draw()
   }
 }
+const desktop=createDesktop(tile,edit)
 clock()
 setInterval(clock,15000)
 let resizeFrame
