@@ -328,6 +328,17 @@ function target(app) {
   if (mode.value !== 'auto') return app[mode.value]
   return catalog.network === '内网' ? app.lan || app.wan : app.wan
 }
+// Address availability is independent of the current route and service health.
+function entryIcon(app) {
+  const wrap=el('div',null,'entry-icon')
+  const wan=!!app.wan?.trim()
+  wrap.dataset.access=wan?'wan':'lan'
+  wrap.title=wan?'已配置外网地址':'仅内网'
+  wrap.setAttribute('role','img')
+  wrap.setAttribute('aria-label',wrap.title)
+  wrap.append(symbol(app))
+  return wrap
+}
 function tile(app) {
   const node=el('a',null,'app')
   node.href='/go/'+encodeURIComponent(app.id)+'?mode='+mode.value
@@ -345,7 +356,7 @@ function tile(app) {
   node.dataset.i=i
   const seed=app.name.codePointAt(0) || 0
   node.style.setProperty('--c','#'+(auraIcons.get(app.icon)?.[1] || shapes[app.icon]?.[0] || colors[i] || colors[seed%colors.length])+'80')
-  node.append(symbol(app),el('span',app.name))
+  node.append(entryIcon(app),el('span',app.name))
   return node
 }
 function empty(text,action,fn) {
@@ -465,7 +476,7 @@ function manage() {
     meta.updateBinding()
     const open=button('',()=>edit(a),'edit')
     open.dataset.i=builtins.indexOf(a.icon)
-    open.append(symbol(a),name)
+    open.append(entryIcon(a),name)
     const star=button(a.favorite?'★':'☆',()=>{
       const y=list.scrollTop
       save({apps:catalog.apps.map(b=>b.id===a.id?{...a,favorite:!a.favorite}:b)},()=>{
