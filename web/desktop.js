@@ -144,7 +144,8 @@ function mount(root){
  }
 }
 function layout(reveal){
- const d=desk(),phone=innerWidth<=760,free=d.mode==='free'
+ const viewport=document.documentElement.clientWidth
+ const d=desk(),phone=viewport<=760,free=d.mode==='free'
  let list=topIds()
  const ordered=d.order!=='manual'
  if(!free||ordered)list=list.filter(id=>!blank(id))
@@ -152,10 +153,17 @@ function layout(reveal){
  const compact=list.length>18||(list.length>12&&innerHeight<850)
  const sizeIndex=iconSize==='auto'?(list.length<=6?2:compact?0:1):['small','medium','large'].indexOf(iconSize)
  const desired=(phone?[46,58,72]:[56,76,92])[sizeIndex]
- const width=Math.min(1110,innerWidth-(edit?(phone?60:112):20))
+ const width=Math.min(1110,viewport*.96,viewport-(edit?(phone?60:112):20))
  const base=(phone?[72,89,102]:[104,142,166])[sizeIndex]
  const max=free?Math.max(1,...d.rows.map(r=>r.items.length)):d.mode==='fixed'?d.cols:Math.max(1,Math.min(list.length,Math.floor(width/base)))
- cols=Math.min(max,Math.max(1,Math.floor(width/(phone?64:96))))
+ // Keep six intentional slots at 360px, including the editor's row controls.
+ // Limit the compressed pitch to six columns and preserve larger desktop grids.
+ const normal=Math.floor(width/(phone?64:96))
+ const snug=phone?Math.min(6,Math.floor(width/(edit?50:56))):0
+ cols=Math.min(max,Math.max(1,normal,snug))
+ if(phone&&d.mode==='auto'&&sizeIndex===0)cols=Math.min(list.length||1,Math.max(cols,snug))
+ if(d.mode==='fixed'&&d.cols>cols)cols=Math.ceil(d.cols/Math.ceil(d.cols/cols))
+ if(free&&max===cols+1&&cols>2)cols=Math.max(Math.ceil(max/2),...d.rows.map(r=>r.items.length<max?r.items.length:0))
  if(d.mode==='auto'&&list.length>cols&&list.length<=3*cols)cols=Math.ceil(list.length/Math.ceil(list.length/cols))
  const pitch=Math.min(width/cols,base*1.15)
  const size=Math.min(pitch*.74,desired)
@@ -168,7 +176,12 @@ function layout(reveal){
  for(const [i,r] of (free?d.rows:[row(list)]).entries()){
   const seq=ordered&&free?list.slice(n,n+r.items.filter(x=>!blank(x)).length):r.items
   n+=seq.length
-  for(let j=0;j<seq.length;j+=cols)lines.push({i,j,items:seq.slice(j,j+cols),align:r.align})
+  for(let j=0;j<seq.length;){
+    // Balance only the wrapped tail of this row. Never borrow from the next manual row.
+    const take=seq.length-j===cols+1&&cols>2?Math.ceil((cols+1)/2):cols
+    lines.push({i,j,items:seq.slice(j,j+take),align:r.align})
+    j+=take
+  }
  }
  const y=board.getBoundingClientRect().top+scrollY
  const stride=size+(phone?25:31)+(edit?(phone?12:20):0)+gap
@@ -495,6 +508,10 @@ document.addEventListener('click',e=>{
 })
 
 document.addEventListener('contextmenu',e=>{
+ const finger=e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents
+ if(drag?.finger||(finger&&e.target.closest('.tile,.grip,.tiles a.app'))){
+   e.preventDefault();e.stopPropagation();return
+ }
  if(drag?.searching&&e.target.closest('.tiles a.app')){
    e.preventDefault();e.stopPropagation()
  }
@@ -547,7 +564,7 @@ function activate(p){
  start()
  const offset=lines.findIndex(l=>l.items.includes(p.id))
  if(offset>=0&&Math.floor(offset/limit)!==page){page=Math.floor(offset/limit);render()}
- p.node=$('#layoutBoard [data-id="'+p.id+'"]')||node
+ p.node=(folder?pop:board).querySelector('[data-id="'+p.id+'"]')||node
 }
  p.originPage=page
  if(!folder&&pages>1){
@@ -564,13 +581,14 @@ function activate(p){
 }
 function positionGhost(p,x,y){p.ghost.style.left=x-p.dx+'px';p.ghost.style.top=y-p.dy+'px'}
 document.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'&&!e.isPrimary){endDrag(true);return}
  if(busy||dialog.open||drag||e.button!==0||$('.menu'))return
  let a=e.target.closest('.tile,.grip,.tiles a.app')
  if(!a)return
  const rowDrag=a.classList.contains('grip')
  if(rowDrag)a=a.closest('.desk-row')
- const p=drag={searching:!!search.value.trim(),x:e.clientX,y:e.clientY,id:a.dataset.id,row:rowDrag?+a.dataset.row:null,node:a,pointer:e.pointerId}
- if(!edit)p.timer=setTimeout(()=>activate(p),500)
+ const p=drag={finger:e.pointerType==='touch',searching:!!search.value.trim(),x:e.clientX,y:e.clientY,id:a.dataset.id,row:rowDrag?+a.dataset.row:null,node:a,pointer:e.pointerId}
+ if(!edit||p.finger)p.timer=setTimeout(()=>activate(p),p.finger?380:500)
 })
 // Capture on a persistent element: both the tile and the pager are rebuilt
 // when turning a page. Keep one turn per visit to the edge.
@@ -684,9 +702,9 @@ function point(x,y){
 document.addEventListener('pointermove',e=>{
  const p=drag;if(!p||p.pointer!==e.pointerId)return
  if(!p.active){
-  if(Math.hypot(p.x-e.clientX,p.y-e.clientY)<7)return
+  if(Math.hypot(p.x-e.clientX,p.y-e.clientY)<(p.finger?12:7))return
   clearTimeout(p.timer)
-  if(!edit&&e.pointerType==='touch'){drag=null;return}
+  if(!edit&&p.finger){endDrag(true);return}
   activate(p)
   if(!p.active)return
  }
@@ -799,9 +817,31 @@ function endDrag(cancel){
  }
 }
 document.addEventListener('pointerup',e=>{if(drag?.pointer===e.pointerId)endDrag(false)})
-document.addEventListener('pointercancel',()=>endDrag(true))
+document.addEventListener('pointercancel',e=>{if(drag?.pointer===e.pointerId)endDrag(true)})
 
 window.addEventListener('blur',()=>endDrag(true))
+// Touch Events keep their original target even when start() rebuilds the grid.
+// Block native panning only after the hold, leaving quick swipes to the browser.
+for(const root of [tiles,board,pop])root.addEventListener('touchstart',e=>{
+ const p=drag
+ if(!p?.finger||e.touches.length!==1)return
+ const stop=ev=>{if(p.active&&ev.cancelable)ev.preventDefault()}
+ const target=e.target
+ // A delayed browser callout can still be sent to the detached anchor.
+ const anchor=target.closest('a.app')
+ if(anchor)anchor.addEventListener('contextmenu',stopMenu,true)
+ function stopMenu(ev){ev.preventDefault();ev.stopImmediatePropagation()}
+ function cleanup(ev){
+   anchor?.removeEventListener('contextmenu',stopMenu,true)
+   stop(ev)
+   target.removeEventListener('touchmove',stop)
+   target.removeEventListener('touchend',cleanup)
+   target.removeEventListener('touchcancel',cleanup)
+ }
+ target.addEventListener('touchmove',stop,{passive:false})
+ target.addEventListener('touchend',cleanup,{passive:false})
+ target.addEventListener('touchcancel',cleanup)
+},{capture:true,passive:false})
 let touch
 document.addEventListener('touchstart',e=>{touch=e.target.closest('#layoutBoard,.inside')?e.touches[0]:null},{passive:true})
 document.addEventListener('touchend',e=>{

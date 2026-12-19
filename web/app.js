@@ -407,7 +407,8 @@ try {
   if(Object.hasOwn(sizes,stored))iconSize=stored
 }catch{}
 function layout(count){
-  const phone=innerWidth<=760
+  const viewport=document.documentElement.clientWidth
+  const phone=viewport<=760
   const compact=count>18 || (count>12 && innerHeight<850)
   const size=iconSize==='auto'?(count<=6?'large':compact?'small':'medium'):iconSize
   const i={small:0,medium:1,large:2}[size]
@@ -415,8 +416,9 @@ function layout(count){
   const pitch=(phone?[72,89,102]:[104,142,166])[i]
   const rowGap=(phone?[16,23,28]:[17,32,38])[i]
   const gap=(phone?[7,9,11]:[8,12,14])[i]
-  const width=Math.min(innerWidth*.94,[1090,894,1000][i])
-  const maxCols=Math.max(1,Math.floor(width/pitch))
+  const width=Math.min(viewport*.94,[1090,894,1000][i])
+  const snug=phone&&i===0?Math.min(6,Math.floor(width/56)):0
+  const maxCols=Math.max(1,snug,Math.floor(width/pitch))
   // Balance partial rows without increasing their number, e.g. 7 apps become 4 + 3.
   let columns=Math.min(maxCols,Math.max(count,1))
   if(count>columns && count<=3*columns)columns=Math.ceil(count/Math.ceil(count/columns))
@@ -492,7 +494,16 @@ function draw(resize=false) {
   pages=Math.ceil(list.length/capacity)
   page=Math.min(page,Math.max(0,pages-1))
   align()
-  tiles.replaceChildren(...list.slice(page*capacity,(page+1)*capacity).map(tile))
+  const icons=list.slice(page*capacity,(page+1)*capacity).map(tile)
+  const cols=Number(tiles.style.getPropertyValue('--cols'))
+  if(cols>2&&icons.length>cols&&icons.length%cols===1){
+    // Center two balanced final rows without changing the page boundaries.
+    const start=icons.length-cols-1, take=Math.ceil((cols+1)/2)
+    const margin=(cols-take)*50/cols+'%'
+    icons[start].style.marginInlineStart=margin
+    icons[start+take-1].style.marginInlineEnd=margin
+  }
+  tiles.replaceChildren(...icons)
   if (!list.length) tiles.append(q ? empty('没有匹配的应用','清空搜索',()=>switchTo(tab)) :
     catalog.apps.length ? empty('还没有常用应用','选择应用',manage) : empty('目录为空','添加应用',()=>edit()))
   footer.replaceChildren()
