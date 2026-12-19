@@ -182,6 +182,7 @@ function flip(old){
  }
 }
 function render(motion=false){
+ stopPageMotion?.()
  const old=motion?positions():null
  document.body.classList.toggle('organizing',edit)
  head();layout()
@@ -191,7 +192,13 @@ function render(motion=false){
  return (k?split(index):'')+'<div class="desk-row" data-row="'+index+'" style="--align:'+r.align+'">'+(edit?btn('grip',ico('move'),'handle grip','aria-label="拖动整行"'):'')+r.items.map(id=>'<div class="slot">'+tile(id)+'</div>').join('')+(edit?btn('opts',ico('more'),'handle opts','aria-label="行设置"'):'')+'</div>'
  }).join('')+(edit&&screenLines.length?split(page*limit+screenLines.length):'')+(lines.length?'':'<div class="hint">'+'当前页面为空'+'</div>')
  mount(board)
- bottom.innerHTML=pager(pages,page,'pg')+(edit?'<div class="desk-tip">拖到边缘排序 · 停在图标中心合并 · 点击图标换行或留空</div>':'')
+ board.style.minHeight=''
+ if(pages>1&&screenLines.length<limit){
+   const height=board.querySelector('.desk-row').getBoundingClientRect().height
+   const gap=parseFloat(document.body.style.getPropertyValue('--gap'))
+   board.style.minHeight=(limit*(height+gap)-(edit?0:gap))+'px'
+ }
+ bottom.innerHTML=pager(pages,page,'pg')+(edit?'<div class="desk-tip">'+(pages>1?'拖到屏幕两侧或页码翻页 · ':'拖到边缘排序 · ')+'停在图标中心合并 · 点击图标换行或留空</div>':'')
  if(folder&&folders()[folder])showFolder(false);else{folder='';pop.replaceChildren()}
  if(old)flip(old)
 }
@@ -376,7 +383,7 @@ function itemMenu(a,id){
 function open(id){if(folders()[id]){folder=id;fp=0;showFolder(true)}}
 function turn(dir){
  if(folder)fp=Math.max(0,Math.min(Math.ceil(folders()[folder].items.length/9)-1,fp+dir))
- else page=Math.max(0,Math.min(pages-1,page+dir))
+ else return changePage(page+dir,render)
  render()
 }
 let blockClick=0
@@ -391,7 +398,8 @@ document.addEventListener('click',e=>{
  if(/^(pg|fp)/.test(act)){
   const arg=act.slice(2)
   if(arg==='prev'||arg==='next')turn(arg==='prev'?-1:1)
-  else{if(folder)fp=+arg;else page=+arg;render()}
+  else if(folder){fp=+arg;render()}
+  else changePage(+arg,render)
   return
  }
  const id=a.dataset.id
@@ -430,7 +438,7 @@ document.addEventListener('keydown',e=>{
   else finish(false)
   return
  }
- if(e.target.matches('input'))return
+ if(drag?.active||e.target.matches('input'))return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')turn(e.key==='ArrowRight'?1:-1)
  if(edit&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
 })
@@ -442,6 +450,7 @@ function activate(p){
  if(!drag||p!==drag||busy)return
  const node=p.node
  p.active=true
+ if(document.documentElement.setPointerCapture)document.documentElement.setPointerCapture(p.pointer)
  const g=node.cloneNode(true),r=node.getBoundingClientRect()
  if(g.matches('a')){g.removeAttribute('href');g.classList.add('tile')}
  g.classList.add('ghost');g.removeAttribute('data-id');g.removeAttribute('data-row')
@@ -455,6 +464,15 @@ function activate(p){
  if(offset>=0&&Math.floor(offset/limit)!==page){page=Math.floor(offset/limit);render()}
  p.node=$('#layoutBoard [data-id="'+p.id+'"]')||node
 }
+ p.originPage=page
+ if(!folder&&pages>1){
+  p.zone=Math.min(112,Math.max(30,innerWidth*.08))
+  p.cues=el('div',null,'drag-cues')
+  p.cues.setAttribute('aria-hidden','true')
+  p.cues.innerHTML='<i>'+ico('prev')+'</i><i>'+ico('next')+'</i>'
+  document.body.append(p.cues)
+  updateCues(p)
+ }
  document.body.classList.add('dragging')
  document.body.append(g);p.node.classList.add('source')
  positionGhost(p,p.x,p.y)
@@ -469,18 +487,80 @@ document.addEventListener('pointerdown',e=>{
  const p=drag={x:e.clientX,y:e.clientY,id:a.dataset.id,row:rowDrag?+a.dataset.row:null,node:a,pointer:e.pointerId}
  if(!edit)p.timer=setTimeout(()=>activate(p),500)
 })
+// Capture on a persistent element: both the tile and the pager are rebuilt
+// when turning a page. Keep one turn per visit to the edge.
+function pageDrop(p,to){
+ if(to<0||to>=pages||to===page)return
+ clearTimeout(p.mergeTimer)
+ p.hover=null
+ highlight()
+ changePage(to,render)
+ const source=p.row===null?board.querySelector('[data-id="'+p.id+'"]'):board.querySelector('[data-row="'+p.row+'"]')
+ if(source){p.node=source;source.classList.add('source')}
+ p.op=null
+ if(page===p.originPage)return
+ const first=board.querySelector('.tile')
+ if(!first)return
+ if(p.row!==null){
+  p.op={type:'row',pos:page*limit}
+ }else{
+  p.op={type:'insert',key:first.dataset.id,after:false}
+ }
+ highlight(first,'before')
+}
+function dragPager(p,x,y,hit){
+ if(folder||pages<2)return false
+ const button=hit?.closest('#layoutBottom [data-act^="pg"]')
+ const act=button?.dataset.act
+ const zone=p.zone
+ const side=x<=zone?'prev':x>=innerWidth-zone?'next':''
+ const key=act||(!hit?.closest('nav,.tile')&&side?'pg'+side:'')
+ if(key!==p.edge){
+  clearTimeout(p.edgeTimer)
+  p.edge=key
+  p.destination=null
+  p.cues?.removeAttribute('data-active')
+  bottom.querySelector('.drag-target')?.classList.remove('drag-target')
+  if(key){
+   const to=key==='pgprev'?page-1:key==='pgnext'?page+1:Number(key.slice(2))
+   if(to>=0&&to<pages&&to!==page){
+    p.destination=to
+    if(button)button.classList.add('drag-target')
+    else p.cues.dataset.active=side
+    p.edgeTimer=setTimeout(()=>{
+     if(drag!==p)return
+     p.destination=null
+     pageDrop(p,to)
+     updateCues(p)
+    },480)
+   }
+  }
+ }
+ if(!key)return false
+ clearTimeout(p.mergeTimer)
+ p.hover=null
+ if(p.destination!==null||page===p.originPage){p.op=null;highlight()}
+ return true
+}
+function updateCues(p){
+ if(!p.cues)return
+ p.cues.removeAttribute('data-active')
+ p.cues.firstElementChild.hidden=page===0
+ p.cues.lastElementChild.hidden=page===pages-1
+}
 function point(x,y){
  const p=drag;if(!p?.active)return
  p.lastX=x;p.lastY=y
  positionGhost(p,x,y)
- const hit=document.elementFromPoint(x,y),tile=hit?.closest('.tile'),r=hit?.closest('.desk-row'),gap=hit?.closest('.between'),tabBtn=hit?.closest('[data-tab]')
- const key=tile?.dataset.id
- let target,cls,op,edge=0
- if(x<24||x>innerWidth-24)edge=x<24?-1:1
- if(p.edge!==edge){
-  clearTimeout(p.edgeTimer);p.edge=edge
-  if(edge)p.edgeTimer=setTimeout(()=>{if(drag===p){turn(edge);p.edge=0;p.op=null}},650)
+ let hit=document.elementFromPoint(x,y)
+ if(dragPager(p,x,y,hit))return
+ if(stopPageMotion){
+  stopPageMotion()
+  hit=document.elementFromPoint(x,y)
  }
+ const tile=hit?.closest('.tile'),r=hit?.closest('.desk-row'),gap=hit?.closest('.between'),tabBtn=hit?.closest('[data-tab]')
+ const key=tile?.dataset.id
+ let target,cls,op
  if(folder&&!hit?.closest('.desk-panel')){
   op={type:'out'};target=$('.desk-panel');cls='over'
  }else if(p.row!==null){
@@ -598,13 +678,23 @@ function applyDrop(p){
    }
   }
  },true)
+ // Reflow may move a full row across a page boundary. Follow the item.
+ if(!folder&&page!==p.originPage&&p.row===null){
+  const moved=lines.findIndex(l=>l.items.some(k=>k===id||folders()[k]?.items.includes(id)))
+  if(moved>=0&&Math.floor(moved/limit)!==page){page=Math.floor(moved/limit);render()}
+ }
  if(type==='merge')toast('已合并 · 点击图标夹可改名')
 }
 function endDrag(cancel){
  const p=drag;if(!p)return
  drag=null;clearTimeout(p.timer);clearTimeout(p.mergeTimer);clearTimeout(p.edgeTimer)
  if(!p.active)return
+ if(document.documentElement.hasPointerCapture?.(p.pointer))document.documentElement.releasePointerCapture(p.pointer)
+ if(!cancel&&p.destination!=null)pageDrop(p,p.destination)
+ p.cues?.remove()
+ bottom.querySelector('.drag-target')?.classList.remove('drag-target')
  p.ghost.remove();p.node.classList.remove('source');highlight()
+ if(cancel&&!folder&&page!==p.originPage)changePage(p.originPage,render)
  document.body.classList.remove('dragging');blockClick=performance.now()+140
  if(!cancel){
   const merge=p.op?.type==='merge'

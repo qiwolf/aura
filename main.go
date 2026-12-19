@@ -341,13 +341,13 @@ func (s *server) handler() http.Handler {
 			http.Error(w, "正在提取图标，请稍后重试", 429)
 			return
 		}
-		name, e := extractIcon(r.Context(), req.URL, filepath.Join(s.dir, "icons"))
+		result, e := extractIcon(r.Context(), req.URL, filepath.Join(s.dir, "icons"))
 		if e != nil {
-			http.Error(w, "未取得可用图标，可选择内置图标或使用首字", 422)
+			http.Error(w, e.Error(), 422)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"icon": name})
+		json.NewEncoder(w).Encode(result)
 	})
 	mux.HandleFunc("GET /marks/{file}", func(w http.ResponseWriter, r *http.Request) {
 		file := r.PathValue("file")

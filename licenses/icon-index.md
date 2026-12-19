@@ -1,8 +1,8 @@
 # Aura 软件图标索引
 
-本表仅列实际发行的 1000 个图标。品牌标志用于识别对应服务，权利归各权利人。矢量图采用品牌路径和适合深色背景的渐变。位图由项目图标、网站公开图标和中国区软件商店图标转码为 WebP。
+本表仅列实际发行的 1710 个图标。品牌标志用于识别对应服务，权利归各权利人。矢量图采用品牌路径和适合深色背景的渐变。位图由项目图标、网站公开图标和中国区软件商店图标转码为 WebP。
 
-来源包括 [Simple Icons 16.41](brands.md)、[Simple Icons 11.14](https://registry.npmjs.org/simple-icons/-/simple-icons-11.14.0.tgz)、[国内矢量来源与许可](cn-vectors.md)、[Dashboard Icons](dashboard-icons.txt) 和 [Apple 中国区榜单](https://itunes.apple.com/cn/rss/topfreeapplications/limit=100/json)。
+来源包括 [Lobe Icons 1.107.0](lobe-icons.txt)、 [Simple Icons 16.41](brands.md)、[Simple Icons 11.14](https://registry.npmjs.org/simple-icons/-/simple-icons-11.14.0.tgz)、[国内矢量来源与许可](cn-vectors.md)、[Dashboard Icons](dashboard-icons.txt) 和 [Apple 中国区榜单](https://itunes.apple.com/cn/rss/topfreeapplications/limit=100/json)。
 
 | 软件 | 标识 | 来源 |
 |---|---|---|
@@ -1006,3 +1006,713 @@
 | Zorin | brand-zorin | Simple Icons 16.41 |
 | XFCE | brand-xfce | Simple Icons 16.41 |
 | OSMC | brand-osmc | Simple Icons 16.41 |
+| Hermes Agent | brand-hermes-agent | [手绘参考](https://github.com/NousResearch/hermes-agent/blob/91dbbc20873b5081cee2561534730979d12fc2f7/apps/docs/public/img/apple-touch-icon.png) |
+| 盘搜 PanSou | brand-pansou | [手绘参考](https://github.com/fish2018/pansou-web/blob/4429f9f585ecd2a43327970c198c59dc66a9d222/public/favicon.ico) |
+| Cinemore | brand-cinemore | [手绘参考](https://cinemore.com.cn/) |
+| 道理鱼音乐 | brand-daoliyu | [手绘参考](https://hub.docker.com/r/msmkls/daoliyu-music) |
+| tinyMediaManager | brand-tinymediamanager | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/tmm-1.png) |
+| SmartSTRM | brand-smart-strm | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/smart-strm-1.png) |
+| ANI-RSS | brand-ani-rss | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/ani-rss-1.png) |
+| 飞牛影视 | brand-feiniu-media | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/feiniu-media-1.png) |
+| MDC-NG | brand-mdc-ng | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/mdc-ng-1.png) |
+| MDC-X | brand-mdc-x | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/mdc-x-1.png) |
+| Music Tag Web | brand-musictag | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/musictag-1.png) |
+| ChineseSubFinder | brand-chinese-sub-finder | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/chinese-sub-finder-1.png) |
+| FreshRSS | brand-fresh-rss | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/fresh-rss-1.png) |
+| Koodo Reader | brand-koodo-reader | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/koodo-reader-1.png) |
+| 兰空图床 | brand-lsky-pro | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/lsky-pro-1.png) |
+| Movie Robot | brand-movie-robot | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/movie-robot-1.png) |
+| OneSTRM | brand-onestrm | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/onestrm-1.png) |
+| PT Helper | brand-pt-helper | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/pt-helper-1.png) |
+| RSSHub | brand-rsshub | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/rsshub-1.png) |
+| Symedia | brand-symedia | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/symedia-1.png) |
+| YesPlayMusic | brand-yes-play-music | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/yes-play-music-1.png) |
+| XStrm | brand-xstrm | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/xstrm-1.png) |
+| MediaSaber | brand-mediasaber | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/mediasaber-1.png) |
+| SmartDNS | brand-smartdns | [手绘参考](https://github.com/xushier/HD-Icons/blob/main/border-radius/smartdns-1.png) |
+| AppImage | brand-appimage | [Simple Icons 16.41](https://appimage.org) |
+| Flatpak | brand-flatpak | [Simple Icons 16.41](https://flatpak.org/press) |
+| Flathub | brand-flathub | [Simple Icons 16.41](https://flathub.org) |
+| Snapcraft | brand-snapcraft | [Simple Icons 16.41](https://design.ubuntu.com/resources) |
+| Chocolatey | brand-chocolatey | [Simple Icons 16.41](https://chocolatey.org/media-kit) |
+| Alacritty | brand-alacritty | [Simple Icons 16.41](https://github.com/alacritty/alacritty/blob/6d8db6b9dfadd6164c4be7a053f25db8ef6b7998/extra/logo/alacritty-simple.svg) |
+| Hyper | brand-hyper | [Simple Icons 16.41](https://hyper.is) |
+| Starship | brand-starship | [Simple Icons 16.41](https://starship.rs) |
+| Git for Windows | brand-gitforwindows | [Simple Icons 16.41](https://github.com/git-for-windows/git-for-windows.github.io/blob/db9a134ed0fd484568124c1f79cb011eddb9a21d/img/gwindows_logo.svg) |
+| 1.1.1.1 | brand-1dot1dot1dot1 | [Simple Icons 16.41](https://one.one.one.one) |
+| 2FAS | brand-2fas | [Simple Icons 16.41](https://2fas.com/press-kit) |
+| AdAway | brand-adaway | [Simple Icons 16.41](https://github.com/AdAway/adaway.github.io/blob/afbe891b58ab5d0207a98a4a2fac410a55710914/assets/img/logo.svg) |
+| AdBlock | brand-adblock | [Simple Icons 16.41](https://getadblock.com) |
+| Adblock Plus | brand-adblockplus | [Simple Icons 16.41](https://adblockplus.org) |
+| Aegis Authenticator | brand-aegisauthenticator | [Simple Icons 16.41](https://getaegis.app/aegis.svg) |
+| Akamai | brand-akamai | [Simple Icons 16.41](https://www.akamai.com) |
+| Avast | brand-avast | [Simple Icons 16.41](https://press.avast.com/media-materials#logos-and-brand-guidelines) |
+| Avira | brand-avira | [Simple Icons 16.41](https://www.avira.com/en/media-library) |
+| Better Auth | brand-betterauth | [Simple Icons 16.41](https://github.com/better-auth/better-auth/blob/fd62eba1d0ec71b3abb17ece92a4aae0c3c85270/docs/public/branding/better-auth-logo-light.svg) |
+| bunny.net | brand-bunnydotnet | [Simple Icons 16.41](https://bunny.net) |
+| Cilium | brand-cilium | [Simple Icons 16.41](https://github.com/cilium/cilium/blob/774a91f0e7497d9c9085234005ec81f1065c3783/Documentation/images/logo-solo.svg) |
+| Dashlane | brand-dashlane | [Simple Icons 16.41](https://brandfolder.com/dashlane/brandkitpartners) |
+| Envoy Proxy | brand-envoyproxy | [Simple Icons 16.41](https://d33wubrfki0l68.cloudfront.net/6f16455dae972425b77c7e31642269b375ec250e/3bd11/img/envoy-logo.svg) |
+| Fastly | brand-fastly | [Simple Icons 16.41](https://assets.fastly.com/style-guide/docs/) |
+| Hostinger | brand-hostinger | [Simple Icons 16.41](https://www.hostinger.com/newsroom) |
+| Keybase | brand-keybase | [Simple Icons 16.41](https://github.com/keybase/client/tree/a144e0ce38ee9e495cc5acbcd4ef859f5534d820/media/logos) |
+| Malwarebytes | brand-malwarebytes | [Simple Icons 16.41](https://www.malwarebytes.com) |
+| Metasploit | brand-metasploit | [Simple Icons 16.41](https://github.com/rapid7/metasploit-framework/blob/f8bd7dfd834354c9a2e2c03e1d9f5d53f8881954/docs/assets/images/favicon.png) |
+| Mullvad | brand-mullvad | [Simple Icons 16.41](https://mullvad.net/press#logos) |
+| NordVPN | brand-nordvpn | [Simple Icons 16.41](https://nordvpn.com/press-area/) |
+| Okta | brand-okta | [Simple Icons 16.41](https://www.okta.com/press-room/media-assets/) |
+| Opsgenie | brand-opsgenie | [Simple Icons 16.41](https://www.atlassian.com/company/news/press-kit) |
+| Passbolt | brand-passbolt | [Simple Icons 16.41](https://www.passbolt.com/credits/press-kit) |
+| Rollbar | brand-rollbar | [Simple Icons 16.41](https://rollbar.com/about) |
+| SimpleLogin | brand-simplelogin | [Simple Icons 16.41](https://simplelogin.io/press) |
+| Snort | brand-snort | [Simple Icons 16.41](https://snort.org) |
+| Snyk | brand-snyk | [Simple Icons 16.41](https://snyk.io/press-kit) |
+| Surfshark | brand-surfshark | [Simple Icons 16.41](https://surfshark.com/press/assets) |
+| Trivy | brand-trivy | [Simple Icons 16.41](https://www.aquasec.com/brand) |
+| Wappalyzer | brand-wappalyzer | [Simple Icons 16.41](https://www.wappalyzer.com/logos) |
+| Apache CloudStack | brand-apachecloudstack | [Simple Icons 16.41](https://apache.org/logos) |
+| AppVeyor | brand-appveyor | [Simple Icons 16.41](https://www.appveyor.com) |
+| Artifact Hub | brand-artifacthub | [Simple Icons 16.41](https://github.com/artifacthub/hub/blob/b7df64e044687e5788d6e7e809539679eb9fe45a/web/public/static/media/logo/artifacthub-brand-white.svg) |
+| Backstage | brand-backstage | [Simple Icons 16.41](https://backstage.com) |
+| Better Stack | brand-betterstack | [Simple Icons 16.41](https://betterstack.com) |
+| Bitrise | brand-bitrise | [Simple Icons 16.41](https://www.bitrise.io/presskit) |
+| Buildkite | brand-buildkite | [Simple Icons 16.41](https://buildkite.com/brand-assets) |
+| Cachet | brand-cachet | [Simple Icons 16.41](https://cachethq.io/press) |
+| Change Detection | brand-changedetection | [Simple Icons 16.41](https://changedetection.io) |
+| Cirrus CI | brand-cirrusci | [Simple Icons 16.41](https://cirrus-ci.org) |
+| Citrix | brand-citrix | [Simple Icons 16.41](https://brand.citrix.com) |
+| Cloud Foundry | brand-cloudfoundry | [Simple Icons 16.41](https://www.cloudfoundry.org) |
+| Cloudron | brand-cloudron | [Simple Icons 16.41](https://www.cloudron.io/brand-assets.html) |
+| Codacy | brand-codacy | [Simple Icons 16.41](https://www.codacy.com/blog/) |
+| Codecov | brand-codecov | [Simple Icons 16.41](https://codecov.io) |
+| Codefresh | brand-codefresh | [Simple Icons 16.41](https://codefresh.io) |
+| CodeSandbox | brand-codesandbox | [Simple Icons 16.41](https://codesandbox.io/CodeSandbox-Press-Kit.zip) |
+| Databricks | brand-databricks | [Simple Icons 16.41](https://www.databricks.com) |
+| OWASP Dependency-Check | brand-dependencycheck | [Simple Icons 16.41](https://github.com/jeremylong/DependencyCheck/blob/8ee82149179c6faeca78727e57039e987c387e26/src/site/resources/images/logo.svg) |
+| Dependabot | brand-dependabot | [Simple Icons 16.41](https://dependabot.com) |
+| Eclipse Che | brand-eclipseche | [Simple Icons 16.41](https://www.eclipse.org/che/) |
+| Elastic Stack | brand-elasticstack | [Simple Icons 16.41](https://www.elastic.co/brand) |
+| Fly.io | brand-flydotio | [Simple Icons 16.41](https://fly.io/docs/about/brand) |
+| Fluentd | brand-fluentd | [Simple Icons 16.41](https://docs.fluentd.org/quickstart/logo) |
+| Icinga | brand-icinga | [Simple Icons 16.41](https://github.com/Icinga/icingaweb2/blob/293021b2000e9d459387153ca5690f97e0184aaa/public/img/icinga-logo-compact.svg) |
+| jsDelivr | brand-jsdelivr | [Simple Icons 16.41](https://github.com/jsdelivr/www.jsdelivr.com/blob/eff02f3a8879cf7c7296840584e1293fe04e3a76/src/public/img/logo_horizontal.svg) |
+| JSON Web Tokens | brand-jsonwebtokens | [Simple Icons 16.41](https://jwt.io) |
+| k6 | brand-k6 | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:K6-logo.svg) |
+| Make | brand-make | [Simple Icons 16.41](https://www.make.com/en/press) |
+| OVH | brand-ovh | [Simple Icons 16.41](https://www.ovh.com/ca/en/newsroom/) |
+| Pingdom | brand-pingdom | [Simple Icons 16.41](https://www.pingdom.com/resources/brand-assets/) |
+| PostHog | brand-posthog | [Simple Icons 16.41](https://posthog.com/handbook/company/brand-assets) |
+| pre-commit | brand-precommit | [Simple Icons 16.41](https://github.com/pre-commit/pre-commit.com/blob/f263cdbcf46f97e1bd6229f2ab6d27bf8290ca88/logo.svg) |
+| Railway | brand-railway | [Simple Icons 16.41](https://railway.app) |
+| Renovate | brand-renovate | [Simple Icons 16.41](https://github.com/user-attachments/assets/8533178e-b2c4-4e15-bb3d-8df9e19e3760) |
+| Render | brand-render | [Simple Icons 16.41](https://render.com) |
+| Serverless | brand-serverless | [Simple Icons 16.41](https://serverless.com) |
+| SonarQube Cloud | brand-sonarqubecloud | [Simple Icons 16.41](https://www.sonarsource.com/company/press-kit) |
+| Spinnaker | brand-spinnaker | [Simple Icons 16.41](https://github.com/spinnaker/spinnaker.github.io/tree/0cdd37af7541293a810494a1bb4d7df9ef553d60/assets/images) |
+| Statuspage | brand-statuspage | [Simple Icons 16.41](https://www.atlassian.com/company/news/press-kit) |
+| TeamCity | brand-teamcity | [Simple Icons 16.41](https://www.jetbrains.com/company/brand/logos) |
+| Travis CI | brand-travisci | [Simple Icons 16.41](https://travis-ci.com/logo) |
+| WP Engine | brand-wpengine | [Simple Icons 16.41](https://wpengine.com/brand-assets) |
+| YAML | brand-yaml | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Official_YAML_Logo.svg) |
+| Airbyte | brand-airbyte | [Simple Icons 16.41](https://airbyte.com) |
+| Algolia | brand-algolia | [Simple Icons 16.41](https://algolia.frontify.com/d/1AZwVNcFZiu7/style-guide#/basics/algolia-logo) |
+| Apache Arrow | brand-apachearrow | [Simple Icons 16.41](https://arrow.apache.org/visual_identity) |
+| Apache HBase | brand-apachehbase | [Simple Icons 16.41](https://apache.org/logos) |
+| Apache NiFi | brand-apachenifi | [Simple Icons 16.41](https://apache.org/logos) |
+| Apache Pulsar | brand-apachepulsar | [Simple Icons 16.41](https://apache.org/logos) |
+| Apache Solr | brand-apachesolr | [Simple Icons 16.41](https://apache.org/logos) |
+| Apache Storm | brand-apachestorm | [Simple Icons 16.41](https://apache.org/logos) |
+| Baserow | brand-baserow | [Simple Icons 16.41](https://baserow.io) |
+| Beekeeper Studio | brand-beekeeperstudio | [Simple Icons 16.41](https://www.beekeeperstudio.io/press) |
+| BentoML | brand-bentoml | [Simple Icons 16.41](https://github.com/bentoml/BentoML/blob/2169ebe9bc74e3d89ceba5dda8f8e1b85f08efa5/docs/source/_static/img/logo-light.svg) |
+| Celery | brand-celery | [Simple Icons 16.41](https://github.com/celery/celery/blob/4d77ddddb10797011dc10dd2e4e1e7a7467b8431/docs/images/favicon.ico) |
+| Cloudera | brand-cloudera | [Simple Icons 16.41](https://www.cloudera.com) |
+| Cloudinary | brand-cloudinary | [Simple Icons 16.41](https://cloudinary.com) |
+| Dataiku | brand-dataiku | [Simple Icons 16.41](https://www.dataiku.com/company/media-kit/) |
+| Dgraph | brand-dgraph | [Simple Icons 16.41](https://dgraph.io) |
+| Erlang | brand-erlang | [Simple Icons 16.41](https://github.com/erlang/erlide_eclipse/blob/99d1d61fde8e32ef1630ca0e1b05a6822b3d6489/meta/media/erlang-logo.svg) |
+| Event Store | brand-eventstore | [Simple Icons 16.41](https://github.com/EventStore/Brand/tree/319d6f8dadc2881062917ea5a6dafa675775ea85) |
+| Google BigQuery | brand-googlebigquery | [Simple Icons 16.41](https://cloud.google.com/icons) |
+| Hasura | brand-hasura | [Simple Icons 16.41](https://github.com/hasura/graphql-engine/blob/5e2f5d470cdc2a7e59db7a3d5e94475a00bb2ac6/docs/static/img/logo.svg) |
+| Hibernate | brand-hibernate | [Simple Icons 16.41](https://hibernate.org) |
+| Kaggle | brand-kaggle | [Simple Icons 16.41](https://www.kaggle.com/brand-guidelines) |
+| Knex.js | brand-knexdotjs | [Simple Icons 16.41](https://github.com/knex/documentation/blob/a9c4ce47dbc6001bb1c6aa0649bb668edc78fea7/src/public/knex-logo.png) |
+| Liquibase | brand-liquibase | [Simple Icons 16.41](https://www.liquibase.com/brand) |
+| Looker | brand-looker | [Simple Icons 16.41](https://looker.com) |
+| Meilisearch | brand-meilisearch | [Simple Icons 16.41](https://www.meilisearch.com) |
+| Mongoose | brand-mongoose | [Simple Icons 16.41](https://mongoose.ws) |
+| Neon | brand-neon | [Simple Icons 16.41](https://neon.com/brand) |
+| NumPy | brand-numpy | [Simple Icons 16.41](https://numpy.org/press-kit/) |
+| Openlayers | brand-openlayers | [Simple Icons 16.41](https://github.com/openlayers/openlayers.github.io/blob/5b93e18b8d302eb49a812fb96abb529895ceb7a2/assets/logo.svg) |
+| pandas | brand-pandas | [Simple Icons 16.41](https://pandas.pydata.org/about/citing.html) |
+| Polars | brand-polars | [Simple Icons 16.41](https://pola.rs) |
+| R | brand-r | [Simple Icons 16.41](https://www.r-project.org/logo/) |
+| RocksDB | brand-rocksdb | [Simple Icons 16.41](https://github.com/facebook/rocksdb/blob/9ed96703d11a1cf4af0e1c1db0e4a6057a8e5d42/docs/static/logo.svg) |
+| scikit-learn | brand-scikitlearn | [Simple Icons 16.41](https://github.com/scikit-learn/scikit-learn/blob/c5ef2e985c13119001aa697e446ebb3dbcb326e5/doc/logos/scikit-learn-logo.svg) |
+| SciPy | brand-scipy | [Simple Icons 16.41](https://github.com/scikit-image/skimage-branding/blob/eafb65cbc3a700e3d9c8ba2ba15788fcc8703984/logo/scipy.svg) |
+| Sequelize | brand-sequelize | [Simple Icons 16.41](https://github.com/sequelize/website/blob/e6a482fa58a839b15ace80e3c8901ed2887be45e/static/img/logo-simple.svg) |
+| SurrealDB | brand-surrealdb | [Simple Icons 16.41](https://github.com/surrealdb/surrealdb/blob/b5b4601b09b8f1c1334675bbeb4e7408df8dc882/img/logo.svg) |
+| Trino | brand-trino | [Simple Icons 16.41](https://github.com/trinodb/docs.trino.io/blob/653a46f6bdc64b5f67302dc9ab8a0c432ca25e70/352/_static/trino.svg) |
+| Turso | brand-turso | [Simple Icons 16.41](https://turso.tech) |
+| Upstash | brand-upstash | [Simple Icons 16.41](https://upstash.com) |
+| Vitess | brand-vitess | [Simple Icons 16.41](https://cncf-branding.netlify.app/projects/vitess/) |
+| addy.io | brand-addydotio | [Simple Icons 16.41](https://addy.io) |
+| Box | brand-box | [Simple Icons 16.41](https://www.box.com/en-gb/about-us/press) |
+| Filen | brand-filen | [Simple Icons 16.41](https://github.com/FilenCloudDienste/filen-drive-legacy/issues/166#issue-2139393162) |
+| MediaFire | brand-mediafire | [Simple Icons 16.41](https://www.mediafire.com/developers/brand_assets/mediafire_brand_assets/) |
+| Scaleway | brand-scaleway | [Simple Icons 16.41](https://ultraviolet.scaleway.com) |
+| WeTransfer | brand-wetransfer | [Simple Icons 16.41](https://wetransfer.com) |
+| AB Download Manager | brand-abdownloadmanager | [Simple Icons 16.41](https://abdownloadmanager.com) |
+| AntennaPod | brand-antennapod | [Simple Icons 16.41](https://github.com/AntennaPod/Branding/blob/115dc180bb562eab4e5edc55eccfbdc11cd56873/Logo/logo-icon-white-out.svg) |
+| Apple Podcasts | brand-applepodcasts | [Simple Icons 16.41](https://www.apple.com/itunes/marketing-on-podcasts/identity-guidelines.html#apple-podcasts-icon) |
+| Aseprite | brand-aseprite | [Simple Icons 16.41](https://www.aseprite.org) |
+| Audible | brand-audible | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Audible_logo.svg) |
+| Bandcamp | brand-bandcamp | [Simple Icons 16.41](https://bandcamp.com/buttons) |
+| BitTorrent | brand-bittorrent | [Simple Icons 16.41](https://www.bittorrent.com/products) |
+| Blogger | brand-blogger | [Simple Icons 16.41](https://www.blogger.com) |
+| Bluesky | brand-bluesky | [Simple Icons 16.41](https://bsky.social/about/blog/press-faq) |
+| Cinema 4D | brand-cinema4d | [Simple Icons 16.41](https://www.maxon.net/en/about-maxon/branding) |
+| Crunchyroll | brand-crunchyroll | [Simple Icons 16.41](https://www.crunchyroll.com) |
+| Deezer | brand-deezer | [Simple Icons 16.41](https://deezerbrand.com/document/37#/-/logo) |
+| Flickr | brand-flickr | [Simple Icons 16.41](https://www.flickr.com) |
+| foobar2000 | brand-foobar2000 | [Simple Icons 16.41](https://hydrogenaud.io/index.php?topic=55604.0) |
+| Godot Engine | brand-godotengine | [Simple Icons 16.41](https://godotengine.org/press) |
+| Google Play | brand-googleplay | [Simple Icons 16.41](https://partnermarketinghub.withgoogle.com/brands/google-play/visual-identity/primary-logos/) |
+| HBO Max | brand-hbomax | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Max_2025_logo.svg) |
+| IMDb | brand-imdb | [Simple Icons 16.41](https://brand.imdb.com/imdb) |
+| Inkscape | brand-inkscape | [Simple Icons 16.41](https://inkscape.org/gallery/=inkscape-branding/inkscape-brand-assets/) |
+| Itch.io | brand-itchdotio | [Simple Icons 16.41](https://itch.io/press-kit) |
+| Kdenlive | brand-kdenlive | [Simple Icons 16.41](https://kdenlive.org/trademark-logo/) |
+| Krita | brand-krita | [Simple Icons 16.41](https://krita.org/en/about/press/) |
+| Last.fm | brand-lastdotfm | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Lastfm_logo.svg) |
+| Mastodon | brand-mastodon | [Simple Icons 16.41](https://github.com/mastodon/mastodon/blob/7ccf7a73f1c47a8c03712c39f7c591e837cf6d08/app/javascript/images/logo-symbol-icon.svg) |
+| MusicBrainz | brand-musicbrainz | [Simple Icons 16.41](https://metabrainz.org/projects) |
+| NewPipe | brand-newpipe | [Simple Icons 16.41](https://github.com/TeamNewPipe/NewPipe/blob/f3858e70a3af90b0ad3c6731482924567ec807f9/.idea/icon.svg) |
+| Pandora | brand-pandora | [Simple Icons 16.41](https://www.pandoraforbrands.com) |
+| PeerTube | brand-peertube | [Simple Icons 16.41](https://joinpeertube.org) |
+| Pinterest | brand-pinterest | [Simple Icons 16.41](https://business.pinterest.com/en/brand-guidelines) |
+| PlayStation | brand-playstation | [Simple Icons 16.41](https://www.playstation.com/en-us/) |
+| Pocket Casts | brand-pocketcasts | [Simple Icons 16.41](https://blog.pocketcasts.com/press/) |
+| RetroArch | brand-retroarch | [Simple Icons 16.41](https://github.com/libretro/RetroArch/blob/b01aabf7d1f025999ad0f7812e6e6816d011e631/media/retroarch.svg) |
+| Sketch | brand-sketch | [Simple Icons 16.41](https://www.sketch.com/about-us/#press) |
+| Streamlabs | brand-streamlabs | [Simple Icons 16.41](https://streamlabs.com/about) |
+| Stremio | brand-stremio | [Simple Icons 16.41](https://github.com/Stremio/stremio-brand/blob/3f3743087b11e81374cf943aaf1e041af1c97ee3/logos/SVG/stremio-logo-icon-only-fullcolor.svg) |
+| TIDAL | brand-tidal | [Simple Icons 16.41](https://tidal.com/press) |
+| Tumblr | brand-tumblr | [Simple Icons 16.41](https://www.tumblr.com/logo) |
+| Unsplash | brand-unsplash | [Simple Icons 16.41](https://unsplash.com) |
+| YouTube Studio | brand-youtubestudio | [Simple Icons 16.41](https://www.youtube.com) |
+| AdonisJS | brand-adonisjs | [Simple Icons 16.41](https://adonisjs.com) |
+| AIOHTTP | brand-aiohttp | [Simple Icons 16.41](https://github.com/aio-libs/aiohttp/blob/fb5fe72b1bca3b899af579d376f5fe45745410e4/docs/aiohttp-plain.svg) |
+| Airtable | brand-airtable | [Simple Icons 16.41](https://airtable.com/newsroom) |
+| Apache Ant | brand-apacheant | [Simple Icons 16.41](https://apache.org/logos) |
+| Apache Cordova | brand-apachecordova | [Simple Icons 16.41](https://cordova.apache.org/artwork) |
+| Apache Maven | brand-apachemaven | [Simple Icons 16.41](https://apache.org/logos) |
+| Apache NetBeans IDE | brand-apachenetbeanside | [Simple Icons 16.41](https://apache.org/logos) |
+| Apollo GraphQL | brand-apollographql | [Simple Icons 16.41](https://www.apollographql.com) |
+| Appium | brand-appium | [Simple Icons 16.41](https://github.com/openjs-foundation/artwork/blob/270575392800eb17a02612203f6f0d5868c634a7/projects/appium/appium-icon-mono.svg) |
+| Arc | brand-arc | [Simple Icons 16.41](https://arc.net) |
+| asciinema | brand-asciinema | [Simple Icons 16.41](https://github.com/asciinema/asciinema-logo/blob/1c743621830c0d8c92fd0076b4f15f75b4cf79f4/logo-red.svg) |
+| Astro | brand-astro | [Simple Icons 16.41](https://astro.build/press) |
+| AutoHotkey | brand-autohotkey | [Simple Icons 16.41](https://www.autohotkey.com) |
+| AutoIt | brand-autoit | [Simple Icons 16.41](https://www.autoitscript.com) |
+| AvaloniaUI | brand-avaloniaui | [Simple Icons 16.41](https://avaloniaui.net) |
+| Axios | brand-axios | [Simple Icons 16.41](https://github.com/axios/axios-docs/blob/ba35d67160f94419c1b0292831cd1a4b378adb42/assets/logo.svg) |
+| Babel | brand-babel | [Simple Icons 16.41](https://github.com/babel/website/blob/93330158b6ecca1ab88d3be8dbf661f5c2da6c76/website/static/img/babel-black.svg) |
+| Blazor | brand-blazor | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Blazor.png) |
+| Bruno | brand-bruno | [Simple Icons 16.41](https://www.usebruno.com) |
+| Bulma | brand-bulma | [Simple Icons 16.41](https://bulma.io/brand) |
+| C | brand-c | [Simple Icons 16.41](https://github.com/isocpp/logos/tree/64ef037049f87ac74875dbe72695e59118b52186) |
+| CakePHP | brand-cakephp | [Simple Icons 16.41](https://cakephp.org/logos) |
+| Camunda | brand-camunda | [Simple Icons 16.41](https://camunda.com/brand) |
+| Capacitor | brand-capacitor | [Simple Icons 16.41](https://github.com/ionic-team/ionicons-site/blob/b0c97018d737b763301154231b34e1b882c0c84d/docs/ionicons/svg/logo-capacitor.svg) |
+| Charles | brand-charles | [Simple Icons 16.41](https://www.charlesproxy.com) |
+| Chart.js | brand-chartdotjs | [Simple Icons 16.41](https://www.chartjs.org) |
+| CLion | brand-clion | [Simple Icons 16.41](https://www.jetbrains.com/company/brand/logos/) |
+| Clojure | brand-clojure | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Clojure_logo.svg) |
+| CMake | brand-cmake | [Simple Icons 16.41](https://www.kitware.com/platforms/) |
+| Codeberg | brand-codeberg | [Simple Icons 16.41](https://codeberg.org/Codeberg/Design/src/commit/ac514aa9aaa2457d4af3c3e13df3ab136d22a49a/logo/special/codeberg-logo_special_fake-transaprency.svg) |
+| Code::Blocks | brand-codeblocks | [Simple Icons 16.41](https://wiki.codeblocks.org/index.php/Main_Page) |
+| Codecademy | brand-codecademy | [Simple Icons 16.41](https://www.codecademy.com) |
+| CodeIgniter | brand-codeigniter | [Simple Icons 16.41](https://www.codeigniter.com/help/legal) |
+| CodeMirror | brand-codemirror | [Simple Icons 16.41](https://github.com/codemirror/CodeMirror/blob/6e7aa65a8bfb64837ae9d082b674b2f5ee056d2c/doc/logo.svg) |
+| Codewars | brand-codewars | [Simple Icons 16.41](https://github.com/codewars/branding/tree/1ff0d44db52ac4a5e3a1c43277dc35f228eb6983) |
+| CSS | brand-css | [Simple Icons 16.41](https://github.com/CSS-Next/logo.css/blob/bacc20878227204b283c68a6b935f8279e06b0cd/css.svg) |
+| Cucumber | brand-cucumber | [Simple Icons 16.41](https://cucumber.io) |
+| Cypress | brand-cypress | [Simple Icons 16.41](https://www.cypress.io/press-kit) |
+| Dart | brand-dart | [Simple Icons 16.41](https://github.com/dart-lang/site-shared/tree/18458ff440afd3d06f04e5cb871c4c5eda29c9d5/src/_assets/image/dart/logo) |
+| Delphi | brand-delphi | [Simple Icons 16.41](https://www.embarcadero.com/news/logo) |
+| dev.to | brand-devdotto | [Simple Icons 16.41](https://dev.to) |
+| .NET | brand-dotnet | [Simple Icons 16.41](https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg) |
+| Docusaurus | brand-docusaurus | [Simple Icons 16.41](https://github.com/facebook/docusaurus/blob/67c40069d1062b5aae530b696e6f66bf9618a696/website/static/img/docusaurus.svg) |
+| Eclipse IDE | brand-eclipseide | [Simple Icons 16.41](https://www.eclipse.org/artwork/) |
+| EditorConfig | brand-editorconfig | [Simple Icons 16.41](https://editorconfig.org) |
+| Elixir | brand-elixir | [Simple Icons 16.41](https://github.com/elixir-lang/elixir-lang.github.com/tree/031746384ee23b9be19298c92a9699c56cc05845/images/logo) |
+| Ember.js | brand-emberdotjs | [Simple Icons 16.41](https://emberjs.com/logos/) |
+| ESLint | brand-eslint | [Simple Icons 16.41](https://eslint.org) |
+| Express | brand-express | [Simple Icons 16.41](https://github.com/openjs-foundation/artwork/blob/3816245ebbf4707bdafde748350ac8476b6b5b62/projects/express/express-icon-black.svg) |
+| Fastify | brand-fastify | [Simple Icons 16.41](https://github.com/fastify/graphics/blob/91e8a3d4754807de3b69440f66c72a737a5fde94/fastify-1000px-square-02.svg) |
+| Font Awesome | brand-fontawesome | [Simple Icons 16.41](https://fontawesome.com) |
+| freeCodeCamp | brand-freecodecamp | [Simple Icons 16.41](https://design-style-guide.freecodecamp.org) |
+| Gatsby | brand-gatsby | [Simple Icons 16.41](https://www.gatsbyjs.com/guidelines/logo) |
+| GitKraken | brand-gitkraken | [Simple Icons 16.41](https://www.gitkraken.com) |
+| GNOME Terminal | brand-gnometerminal | [Simple Icons 16.41](https://gitlab.gnome.org/GNOME/gnome-terminal/-/blob/9c32e039bfb7902c136dc7aed3308e027325776c/data/icons/hicolor_apps_scalable_org.gnome.Terminal.svg) |
+| gulp | brand-gulp | [Simple Icons 16.41](https://github.com/gulpjs/artwork/blob/4e14158817ac88e9a5c02b3b307e6f630fe222fb/gulp-white-text.svg) |
+| Haskell | brand-haskell | [Simple Icons 16.41](https://wiki.haskell.org/Thompson-Wheeler_logo) |
+| Hono | brand-hono | [Simple Icons 16.41](https://github.com/honojs/hono/blob/76dbc74407329c46870af6aa4fab0c04036d8ae2/docs/images/hono-logo.svg) |
+| HTML5 | brand-html5 | [Simple Icons 16.41](https://www.w3.org/html/logo/) |
+| HTTPie | brand-httpie | [Simple Icons 16.41](https://github.com/httpie/httpie/blob/d262181bede5241a6b692c3245a77e2eb02bc262/docs/httpie-logo.svg) |
+| Ionic | brand-ionic | [Simple Icons 16.41](https://ionicframework.com/press) |
+| Jest | brand-jest | [Simple Icons 16.41](https://jestjs.io) |
+| jQuery | brand-jquery | [Simple Icons 16.41](https://brand.jquery.org/logos/) |
+| JSON | brand-json | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:JSON_vector_logo.svg) |
+| JUnit5 | brand-junit5 | [Simple Icons 16.41](https://github.com/junit-team/junit5/blob/86465f4f491219ad0c0cf9c64eddca7b0edeb86f/assets/img/junit5-logo.svg) |
+| Keras | brand-keras | [Simple Icons 16.41](https://keras.io) |
+| LaTeX | brand-latex | [Simple Icons 16.41](https://github.com/latex3/branding/tree/9def6b5f6075567d62b67424e11dbe6d4d5245b4) |
+| Lighthouse | brand-lighthouse | [Simple Icons 16.41](https://github.com/GoogleChrome/lighthouse/blob/80d2e6c1948f232ec4f1bdeabc8bc632fc5d0bfd/assets/lh_favicon.svg) |
+| Lua | brand-lua | [Simple Icons 16.41](https://www.lua.org/images/) |
+| Markdown | brand-markdown | [Simple Icons 16.41](https://github.com/dcurtis/markdown-mark/tree/360a3657fef7f6ad0b303296a95ad52985caa0d3) |
+| MDN Web Docs | brand-mdnwebdocs | [Simple Icons 16.41](https://github.com/mdn/yari/blob/77e6cda02f7013219e9da27a00b9424085e60fdb/client/src/assets/mdn-logo.svg) |
+| Mermaid | brand-mermaid | [Simple Icons 16.41](https://github.com/mermaid-js/mermaid/blob/f5bd1e08098fa688ef889e73c8b06696e75e62d8/docs/public/mermaid-logo.svg) |
+| Mocha | brand-mocha | [Simple Icons 16.41](https://mochajs.org) |
+| Moodle | brand-moodle | [Simple Icons 16.41](https://moodle.com/trademarks) |
+| NestJS | brand-nestjs | [Simple Icons 16.41](https://nestjs.com) |
+| Nodemon | brand-nodemon | [Simple Icons 16.41](https://nodemon.io) |
+| NuGet | brand-nuget | [Simple Icons 16.41](https://github.com/NuGet/Media/blob/89f7c87245e52e8ce91d94c0a47f44c6576e3a0d/Images/MainLogo/Vector/nuget.svg) |
+| Nuxt | brand-nuxt | [Simple Icons 16.41](https://nuxt.com/design-kit) |
+| Octopus Deploy | brand-octopusdeploy | [Simple Icons 16.41](https://octopus.com/company/brand) |
+| Pandoc | brand-pandoc | [Simple Icons 16.41](https://github.com/tarleb/pandoc-logo/blob/1c547bbfaefa7e842c67e617775a44bc2342db8e/pandoc.svg) |
+| Perl | brand-perl | [Simple Icons 16.41](https://github.com/metacpan/perl-assets/blob/56b555711934dde8fd0b20ec29ecc3bf81a3d493/blessed/src/010.svg) |
+| PostCSS | brand-postcss | [Simple Icons 16.41](https://postcss.org) |
+| Prettier | brand-prettier | [Simple Icons 16.41](https://github.com/prettier/prettier-logo/blob/06997b307e0608ebee2044dafa0b9429d6b5a103/images/prettier-icon-clean-centred.svg) |
+| Pydantic | brand-pydantic | [Simple Icons 16.41](https://github.com/pydantic/pydantic/blob/94c748001a32992a587694b999fb1f3d2f1fc1fe/docs/logo-white.svg) |
+| Pytest | brand-pytest | [Simple Icons 16.41](https://github.com/pytest-dev/design/blob/081f06cd2d6cd742e68f593560a2e8c1802feb7c/pytest_logo/pytest_logo.svg) |
+| Qt | brand-qt | [Simple Icons 16.41](https://www.qt.io) |
+| Quarkus | brand-quarkus | [Simple Icons 16.41](https://design.jboss.org/quarkus) |
+| React Router | brand-reactrouter | [Simple Icons 16.41](https://github.com/ReactTraining/react-router/blob/c94bcd8cef0c811f80b02777ec26fee3618f8e86/website/static/safari-pinned-tab.svg) |
+| Read the Docs | brand-readthedocs | [Simple Icons 16.41](https://github.com/readthedocs/readthedocs.org/blob/d8f71fff113d8f63e7eeed1fc1f5456a132b2d3e/docs/img/logo.svg) |
+| Redux | brand-redux | [Simple Icons 16.41](https://github.com/reduxjs/redux/blob/abb5f892f7e46849e5ca9bc13e75cfbc944a71b6/logo/logo.svg) |
+| Remix | brand-remix | [Simple Icons 16.41](https://drive.google.com/drive/u/0/folders/1pbHnJqg8Y1ATs0Oi8gARH7wccJGv4I2c) |
+| Rider | brand-rider | [Simple Icons 16.41](https://www.jetbrains.com/company/brand/logos/) |
+| RubyGems | brand-rubygems | [Simple Icons 16.41](https://rubygems.org/pages/about) |
+| Ruby on Rails | brand-rubyonrails | [Simple Icons 16.41](https://github.com/simple-icons/simple-icons/issues/9619#issuecomment-1735150580) |
+| Scala | brand-scala | [Simple Icons 16.41](https://www.scala-lang.org) |
+| Socket.io | brand-socketdotio | [Simple Icons 16.41](https://socket.io) |
+| Solid | brand-solid | [Simple Icons 16.41](https://www.solidjs.com/media) |
+| SourceForge | brand-sourceforge | [Simple Icons 16.41](https://sourceforge.net) |
+| Spring | brand-spring | [Simple Icons 16.41](https://www.spri.ng) |
+| StackBlitz | brand-stackblitz | [Simple Icons 16.41](https://stackblitz.com) |
+| Strapi | brand-strapi | [Simple Icons 16.41](https://handbook.strapi.io/strapi-brand-book-2022/strapi-logo) |
+| stylelint | brand-stylelint | [Simple Icons 16.41](https://github.com/stylelint/stylelint/blob/1f7bbb2d189b3e27b42de25f2948e3e5eec1b759/identity/stylelint-icon-black.svg) |
+| Symfony | brand-symfony | [Simple Icons 16.41](https://symfony.com/logo) |
+| Three.js | brand-threedotjs | [Simple Icons 16.41](https://github.com/mrdoob/three.js/blob/a567b810cfcb7f6a03e4faea99f03c53081da477/files/icon.svg) |
+| Turborepo | brand-turborepo | [Simple Icons 16.41](https://vercel.com/geist/brands) |
+| Vitest | brand-vitest | [Simple Icons 16.41](https://github.com/voidzero-dev/community-design-resources/blob/55902097229cf01cf2a4ceb376f992f5cf306756/brand-assets/vitest/vitest-icon-color-bracketless.svg) |
+| Vivaldi | brand-vivaldi | [Simple Icons 16.41](https://vivaldi.com/press) |
+| Webflow | brand-webflow | [Simple Icons 16.41](https://brand-at.webflow.io/resources#logos) |
+| W3Schools | brand-w3schools | [Simple Icons 16.41](https://profile.w3schools.com) |
+| XML | brand-xml | [Simple Icons 16.41](https://www.w3.org/Icons/XML) |
+| Zig | brand-zig | [Simple Icons 16.41](https://github.com/ziglang/logo/blob/6446ba8e37a0651da720d8869e1ce9264fa0c0b9/zig-mark.svg) |
+| Anthropic | brand-anthropic | [Simple Icons 16.41](https://www.anthropic.com) |
+| Arduino | brand-arduino | [Simple Icons 16.41](https://www.arduino.cc) |
+| arXiv | brand-arxiv | [Simple Icons 16.41](https://arxiv.org) |
+| CodeRabbit | brand-coderabbit | [Simple Icons 16.41](https://www.coderabbit.ai/brand) |
+| CrewAI | brand-crewai | [Simple Icons 16.41](https://github.com/crewAIInc/crewAI/blob/a7696d5aed7a85333735dde370fd9f0547aaabf5/docs/favicon.svg) |
+| ElevenLabs | brand-elevenlabs | [Simple Icons 16.41](https://elevenlabs.io/brand) |
+| Google Assistant | brand-googleassistant | [Simple Icons 16.41](https://assistant.google.com) |
+| Google Home | brand-googlehome | [Simple Icons 16.41](https://home.google.com/welcome/) |
+| Google Scholar | brand-googlescholar | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Google_Scholar_logo.svg) |
+| ImageJ | brand-imagej | [Simple Icons 16.41](https://github.com/imagej/imagej/blob/0667395bcac20e5d7a371ac9f468522c74367d59/logo/inkscape_image_logo_src.svg) |
+| MediaPipe | brand-mediapipe | [Simple Icons 16.41](https://developers.google.com/static/mediapipe/images/mediapipe_icon.svg) |
+| MicroPython | brand-micropython | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:MicroPython_new_logo.svg) |
+| OctoPrint | brand-octoprint | [Simple Icons 16.41](https://github.com/OctoPrint/OctoPrint/blob/53b9b6185781c07e8c4744a6e28462e96448f249/src/octoprint/static/img/mask.svg) |
+| PlatformIO | brand-platformio | [Simple Icons 16.41](https://piolabs.com) |
+| Ray | brand-ray | [Simple Icons 16.41](https://github.com/ray-project/ray/blob/6522935291caa120e83697c6c9b3a450617c9283/dashboard/client/src/logo.svg) |
+| Replicate | brand-replicate | [Simple Icons 16.41](https://replicate.com) |
+| Roon | brand-roon | [Simple Icons 16.41](https://help.roonlabs.com/portal/en/home) |
+| ROS | brand-ros | [Simple Icons 16.41](https://www.ros.org/press-kit/) |
+| Streamlit | brand-streamlit | [Simple Icons 16.41](https://www.streamlit.io/brand) |
+| v0 | brand-v0 | [Simple Icons 16.41](https://v0.dev) |
+| Wolfram | brand-wolfram | [Simple Icons 16.41](https://company.wolfram.com/press-center/wolfram-corporate) |
+| Zigbee | brand-zigbee | [Simple Icons 16.41](https://csa-iot.org/all-solutions/zigbee) |
+| Actual Budget | brand-actualbudget | [Simple Icons 16.41](https://github.com/actualbudget/actual/blob/f9f6917fcdeadd138f5e21c7bd24e475778c4263/packages/component-library/src/icons/logo/logo.svg) |
+| AlternativeTo | brand-alternativeto | [Simple Icons 16.41](https://alternativeto.net) |
+| Apache OpenOffice | brand-apacheopenoffice | [Simple Icons 16.41](https://apache.org/logos) |
+| Basecamp | brand-basecamp | [Simple Icons 16.41](https://basecamp.com/about/press) |
+| Behance | brand-behance | [Simple Icons 16.41](https://www.behance.net) |
+| BigBlueButton | brand-bigbluebutton | [Simple Icons 16.41](https://github.com/bigbluebutton/bbb-app-rooms/blob/0fcf9636a3ba683296326f46354265917c4f0ea4/app/assets/images/icon.svg) |
+| Budibase | brand-budibase | [Simple Icons 16.41](https://github.com/Budibase/budibase/blob/6137ffd9a278ecb3e4dbb42af804c9652741699e/packages/builder/assets/bb-emblem.svg) |
+| Calendly | brand-calendly | [Simple Icons 16.41](https://calendly.com/newsroom) |
+| Chatwoot | brand-chatwoot | [Simple Icons 16.41](https://www.chatwoot.com) |
+| Cinny | brand-cinny | [Simple Icons 16.41](https://cinny.in/assets/cinny.svg) |
+| ClickUp | brand-clickup | [Simple Icons 16.41](https://clickup.com/brand) |
+| Clockify | brand-clockify | [Simple Icons 16.41](https://clockify.me/brand-assets) |
+| Coda | brand-coda | [Simple Icons 16.41](https://coda.io) |
+| Contentful | brand-contentful | [Simple Icons 16.41](https://press.contentful.com/media_kits) |
+| Coursera | brand-coursera | [Simple Icons 16.41](https://about.coursera.org/press) |
+| Dovecot | brand-dovecot | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Dovecot_logo.svg) |
+| Dribbble | brand-dribbble | [Simple Icons 16.41](https://dribbble.com/branding) |
+| Drupal | brand-drupal | [Simple Icons 16.41](https://www.drupal.org/about/media-kit/logos) |
+| Feedly | brand-feedly | [Simple Icons 16.41](https://blog.feedly.com) |
+| Flipboard | brand-flipboard | [Simple Icons 16.41](https://about.flipboard.com/brand-guidelines) |
+| Google Chat | brand-googlechat | [Simple Icons 16.41](https://support.google.com/chat/answer/9455386) |
+| Google Classroom | brand-googleclassroom | [Simple Icons 16.41](https://classroom.google.com) |
+| Google Earth | brand-googleearth | [Simple Icons 16.41](https://earth.google.com/web/) |
+| Google Forms | brand-googleforms | [Simple Icons 16.41](https://about.google/products/#all-products) |
+| Google Keep | brand-googlekeep | [Simple Icons 16.41](https://about.google/brand-resource-center/logos-list/) |
+| Google News | brand-googlenews | [Simple Icons 16.41](https://partnermarketinghub.withgoogle.com/brands/google-news/) |
+| Google Slides | brand-googleslides | [Simple Icons 16.41](https://slides.google.com) |
+| Google Tasks | brand-googletasks | [Simple Icons 16.41](https://assistant.google.com/tasks) |
+| Grammarly | brand-grammarly | [Simple Icons 16.41](https://www.grammarly.com/media-assets) |
+| HackMD | brand-hackmd | [Simple Icons 16.41](https://hackmd.io/logo.svg) |
+| Hoppscotch | brand-hoppscotch | [Simple Icons 16.41](https://hoppscotch.com) |
+| HubSpot | brand-hubspot | [Simple Icons 16.41](https://www.hubspot.com/style-guide) |
+| Imgur | brand-imgur | [Simple Icons 16.41](https://imgurinc.com/press) |
+| Instapaper | brand-instapaper | [Simple Icons 16.41](https://www.instapaper.com) |
+| Intercom | brand-intercom | [Simple Icons 16.41](https://www.intercom.com/press) |
+| Jabber | brand-jabber | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:Jabber-bulb.svg) |
+| Joomla | brand-joomla | [Simple Icons 16.41](https://docs.joomla.org/Joomla:Brand_Identity_Elements/Official_Logo) |
+| KakaoTalk | brand-kakaotalk | [Simple Icons 16.41](https://commons.wikimedia.org/wiki/File:KakaoTalk_logo.svg) |
+| LINE | brand-line | [Simple Icons 16.41](https://line.me/en/logo) |
+| Linktree | brand-linktree | [Simple Icons 16.41](https://linktr.ee) |
+| Loom | brand-loom | [Simple Icons 16.41](https://www.loom.com/press) |
+| MailChimp | brand-mailchimp | [Simple Icons 16.41](https://mailchimp.com/about/brand-assets) |
+| Mailgun | brand-mailgun | [Simple Icons 16.41](https://mailgun.com) |
+| Mailtrap | brand-mailtrap | [Simple Icons 16.41](https://mailtrap.io) |
+| Medium | brand-medium | [Simple Icons 16.41](https://medium.design/logos-and-brand-guidelines-f1a01a733592) |
+| Messenger | brand-messenger | [Simple Icons 16.41](https://about.meta.com/brand/resources/facebook/messenger-icon) |
+| Penpot | brand-penpot | [Simple Icons 16.41](https://penpot.app) |
+| PocketBase | brand-pocketbase | [Simple Icons 16.41](https://github.com/pocketbase/pocketbase/blob/4b64e0910b7dc527ff3de8cdacec074e40449e2e/ui/dist/images/logo.svg) |
+| Proton Calendar | brand-protoncalendar | [Simple Icons 16.41](https://proton.me/media/kit) |
+| Quora | brand-quora | [Simple Icons 16.41](https://www.quora.com) |
+| Snapchat | brand-snapchat | [Simple Icons 16.41](https://www.snapchat.com/brand-guidelines) |
+| Squarespace | brand-squarespace | [Simple Icons 16.41](https://www.squarespace.com/logo-guidelines) |
+| Stack Exchange | brand-stackexchange | [Simple Icons 16.41](https://stackoverflow.com/company/logos) |
+| Stripe | brand-stripe | [Simple Icons 16.41](https://stripe.com/newsroom/information) |
+| Substack | brand-substack | [Simple Icons 16.41](https://on.substack.com) |
+| SurveyMonkey | brand-surveymonkey | [Simple Icons 16.41](https://www.surveymonkey.com/mp/brandassets/) |
+| TeamSpeak | brand-teamspeak | [Simple Icons 16.41](https://teamspeak.com) |
+| Threads | brand-threads | [Simple Icons 16.41](https://www.meta.com/brand/resources/instagram/threads) |
+| Tuta | brand-tuta | [Simple Icons 16.41](https://github.com/tutao/tutanota/blob/65d087b1bc2cb7aee46e7a46431303483d2da986/resources/favicon/logo-favicon.svg) |
+| Udemy | brand-udemy | [Simple Icons 16.41](https://udemy.com) |
+| Viber | brand-viber | [Simple Icons 16.41](https://www.viber.com/brand-center) |
+| Wire | brand-wire | [Simple Icons 16.41](https://brand.wire.com) |
+| Wix | brand-wix | [Simple Icons 16.41](https://www.wix.com/about/design-assets) |
+| Zendesk | brand-zendesk | [Simple Icons 16.41](https://brandland.zendesk.com) |
+| Zoho | brand-zoho | [Simple Icons 16.41](https://www.zoho.com/branding) |
+| ace | brand-ace | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/ace.svg) |
+| Adobe | brand-adobe | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/adobe.svg) |
+| AdobeFirefly | brand-adobefirefly | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/adobefirefly.svg) |
+| AgentVoice | brand-agentvoice | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/agentvoice.svg) |
+| Agnes AI | brand-agnesai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/agnesai.svg) |
+| AG-UI | brand-agui | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/agui.svg) |
+| Ai2 | brand-ai2 | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/ai2.svg) |
+| AI21 | brand-ai21 | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/ai21.svg) |
+| AiMass | brand-aimass | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/aimass.svg) |
+| AIMLAPI | brand-aimlapi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/aimlapi.svg) |
+| AirJelly | brand-airjelly | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/airjelly.svg) |
+| Google AI Studio | brand-aistudio | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/aistudio.svg) |
+| AkashChat | brand-akashchat | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/akashchat.svg) |
+| AlephAlpha | brand-alephalpha | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/alephalpha.svg) |
+| AMD Radeon Cloud | brand-amdradeoncloud | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/amdradeoncloud.svg) |
+| Amp | brand-amp | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/amp.svg) |
+| Anspire | brand-anspire | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/anspire.svg) |
+| Antigravity | brand-antigravity | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/antigravity.svg) |
+| Anyscale | brand-anyscale | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/anyscale.svg) |
+| Apertis | brand-apertis | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/apertis.svg) |
+| Arcee | brand-arcee | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/arcee.svg) |
+| AssemblyAI | brand-assemblyai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/assemblyai.svg) |
+| Atlas Cloud | brand-atlascloud | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/atlascloud.svg) |
+| Automatic | brand-automatic | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/automatic.svg) |
+| Aya | brand-aya | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/aya.svg) |
+| AzureAI | brand-azureai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/azureai.svg) |
+| Baseten | brand-baseten | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/baseten.svg) |
+| Bedrock | brand-bedrock | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/bedrock.svg) |
+| Black Forest Labs | brand-bfl | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/bfl.svg) |
+| Bing | brand-bing | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/bing.svg) |
+| BRIA AI | brand-briaai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/briaai.svg) |
+| Browserless | brand-browserless | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/browserless.svg) |
+| BurnCloud | brand-burncloud | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/burncloud.svg) |
+| CelestoAI | brand-celestoai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/celestoai.svg) |
+| CentML | brand-centml | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/centml.svg) |
+| Cerebras | brand-cerebras | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cerebras.svg) |
+| Cheaper Inference | brand-cheaperinference | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cheaperinference.svg) |
+| Chutes | brand-chutes | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/chutes.svg) |
+| Civitai | brand-civitai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/civitai.svg) |
+| Clipdrop | brand-clipdrop | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/clipdrop.svg) |
+| Codex | brand-codex | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/codex.svg) |
+| Cohere | brand-cohere | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cohere.svg) |
+| Colab | brand-colab | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/colab.svg) |
+| CometAPI | brand-cometapi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cometapi.svg) |
+| ComfyUI | brand-comfyui | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/comfyui.svg) |
+| Command Code | brand-commandcode | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/commandcode.svg) |
+| Copilot | brand-copilot | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/copilot.svg) |
+| CopilotKit | brand-copilotkit | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/copilotkit.svg) |
+| Coqui | brand-coqui | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/coqui.svg) |
+| Crusoe | brand-crusoe | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/crusoe.svg) |
+| CyberCut | brand-cybercut | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/cybercut.svg) |
+| Decart | brand-decart | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/decart.svg) |
+| DeepAI | brand-deepai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/deepai.svg) |
+| Deep Cogito | brand-deepcogito | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/deepcogito.svg) |
+| DeepInfra | brand-deepinfra | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/deepinfra.svg) |
+| DeepMind | brand-deepmind | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/deepmind.svg) |
+| Devin | brand-devin | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/devin.svg) |
+| DocSearch | brand-docsearch | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/docsearch.svg) |
+| DotHoosh | brand-dothoosh | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/dothoosh.svg) |
+| Dots Studio | brand-dotsstudio | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/dotsstudio.svg) |
+| DreamMachine | brand-dreammachine | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/dreammachine.svg) |
+| 11x | brand-elevenx | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/elevenx.svg) |
+| EmpirioLabs AI | brand-empiriolabs | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/empiriolabs.svg) |
+| Essential AI | brand-essentialai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/essentialai.svg) |
+| Exa | brand-exa | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/exa.svg) |
+| Fal | brand-fal | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/fal.svg) |
+| featherless.ai | brand-featherless | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/featherless.svg) |
+| Firecrawl | brand-firecrawl | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/firecrawl.svg) |
+| Fireworks | brand-fireworks | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/fireworks.svg) |
+| FishAudio | brand-fishaudio | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/fishaudio.svg) |
+| FlexAI | brand-flexai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/flexai.svg) |
+| Flora | brand-flora | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/flora.svg) |
+| Flux | brand-flux | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/flux.svg) |
+| Friendli | brand-friendli | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/friendli.svg) |
+| Gemini CLI | brand-geminicli | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/geminicli.svg) |
+| Gemma | brand-gemma | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/gemma.svg) |
+| GithubCopilot | brand-githubcopilot | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/githubcopilot.svg) |
+| Glama | brand-glama | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/glama.svg) |
+| Glif | brand-glif | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/glif.svg) |
+| GmiCloud | brand-gmicloud | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/gmicloud.svg) |
+| Goose | brand-goose | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/goose.svg) |
+| Gradio | brand-gradio | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/gradio.svg) |
+| GreenPT | brand-greenpt | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/greenpt.svg) |
+| Greptile | brand-greptile | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/greptile.svg) |
+| Grok | brand-grok | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/grok.svg) |
+| Grok Bot | brand-grokbot | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/grokbot.svg) |
+| Groq | brand-groq | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/groq.svg) |
+| Haiper | brand-haiper | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/haiper.svg) |
+| HappyHorse | brand-happyhorse | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/happyhorse.svg) |
+| Hedra | brand-hedra | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/hedra.svg) |
+| Hyperbolic | brand-hyperbolic | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/hyperbolic.svg) |
+| Ideogram | brand-ideogram | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/ideogram.svg) |
+| Inception | brand-inception | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/inception.svg) |
+| Inceptron | brand-inceptron | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/inceptron.svg) |
+| Inference | brand-inference | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/inference.svg) |
+| Infermatic | brand-infermatic | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/infermatic.svg) |
+| Inflection | brand-inflection | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/inflection.svg) |
+| IoNet | brand-ionet | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/ionet.svg) |
+| Jina | brand-jina | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/jina.svg) |
+| Junie | brand-junie | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/junie.svg) |
+| Kagi | brand-kagi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/kagi.svg) |
+| Kilo Code | brand-kilocode | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/kilocode.svg) |
+| Kiro | brand-kiro | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/kiro.svg) |
+| Kluster | brand-kluster | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/kluster.svg) |
+| Krea | brand-krea | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/krea.svg) |
+| Lambda | brand-lambda | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lambda.svg) |
+| Langfuse | brand-langfuse | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/langfuse.svg) |
+| LeptonAI | brand-leptonai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/leptonai.svg) |
+| LG AI | brand-lg | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lg.svg) |
+| Lightricks | brand-lightricks | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lightricks.svg) |
+| Liquid | brand-liquid | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/liquid.svg) |
+| LiveKit | brand-livekit | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/livekit.svg) |
+| LlamaIndex | brand-llamaindex | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/llamaindex.svg) |
+| LLaVA | brand-llava | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/llava.svg) |
+| LLM API | brand-llmapi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/llmapi.svg) |
+| LLM Gateway | brand-llmgateway | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/llmgateway.svg) |
+| LobeBase | brand-lobebase | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lobebase.svg) |
+| Lobot | brand-lobot | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lobot.svg) |
+| Lovable | brand-lovable | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/lovable.svg) |
+| Magic | brand-magic | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/magic.svg) |
+| Magpie | brand-magpie | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/magpie.svg) |
+| Mastra | brand-mastra | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/mastra.svg) |
+| ModelContextProtocol | brand-mcp | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/mcp.svg) |
+| MCP.so | brand-mcpso | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/mcpso.svg) |
+| MENLO | brand-menlo | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/menlo.svg) |
+| Meshy | brand-meshy | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/meshy.svg) |
+| Meta | brand-meta | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/meta.svg) |
+| MetaAI | brand-metaai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/metaai.svg) |
+| Azure | brand-microsoft | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/microsoft.svg) |
+| Midjourney | brand-midjourney | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/midjourney.svg) |
+| Morph | brand-morph | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/morph.svg) |
+| Moxt | brand-moxt | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/moxt.svg) |
+| Muse | brand-muse | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/muse.svg) |
+| MyShell | brand-myshell | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/myshell.svg) |
+| NanoBanana | brand-nanobanana | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/nanobanana.svg) |
+| Nebius | brand-nebius | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/nebius.svg) |
+| Nextbit | brand-nextbit | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/nextbit.svg) |
+| NotebookLM | brand-notebooklm | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/notebooklm.svg) |
+| NousResearch | brand-nousresearch | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/nousresearch.svg) |
+| Nova | brand-nova | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/nova.svg) |
+| NovelAI | brand-novelai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/novelai.svg) |
+| Novita AI | brand-novita | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/novita.svg) |
+| NPLCloud | brand-nplcloud | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/nplcloud.svg) |
+| oMLX | brand-omlx | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/omlx.svg) |
+| OpenChat | brand-openchat | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openchat.svg) |
+| OpenClaw | brand-openclaw | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openclaw.svg) |
+| OpenCode | brand-opencode | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/opencode.svg) |
+| OpenHands | brand-openhands | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openhands.svg) |
+| OpenHuman | brand-openhuman | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openhuman.svg) |
+| Open WebUI | brand-openwebui | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/openwebui.svg) |
+| PaLM | brand-palm | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/palm.svg) |
+| Parasail | brand-parasail | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/parasail.svg) |
+| Perceptron | brand-perceptron | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/perceptron.svg) |
+| Phala | brand-phala | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/phala.svg) |
+| Phidata | brand-phidata | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/phidata.svg) |
+| phind | brand-phind | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/phind.svg) |
+| Pi | brand-pi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/pi.svg) |
+| Pika | brand-pika | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/pika.svg) |
+| Player2 | brand-player2 | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/player2.svg) |
+| Poe | brand-poe | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/poe.svg) |
+| Pollinations | brand-pollinations | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/pollinations.svg) |
+| PrunaAI | brand-prunaai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/prunaai.svg) |
+| PydanticAI | brand-pydanticai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/pydanticai.svg) |
+| Recraft | brand-recraft | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/recraft.svg) |
+| Reka | brand-reka | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/reka.svg) |
+| Relace | brand-relace | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/relace.svg) |
+| Reve | brand-reve | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/reve.svg) |
+| RooCode | brand-roocode | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/roocode.svg) |
+| Runway | brand-runway | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/runway.svg) |
+| sakana.ai | brand-sakana | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/sakana.svg) |
+| SambaNova | brand-sambanova | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/sambanova.svg) |
+| Search1API | brand-search1api | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/search1api.svg) |
+| SearchApi | brand-searchapi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/searchapi.svg) |
+| SearXNG | brand-searxng | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/searxng.svg) |
+| SillyTavern | brand-sillytavern | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/sillytavern.svg) |
+| Slock | brand-slock | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/slock.svg) |
+| Smithery | brand-smithery | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/smithery.svg) |
+| Sora | brand-sora | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/sora.svg) |
+| SpeedAI | brand-speedai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/speedai.svg) |
+| Stability | brand-stability | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/stability.svg) |
+| StateCloud | brand-statecloud | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/statecloud.svg) |
+| Straico | brand-straico | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/straico.svg) |
+| SubModel | brand-submodel | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/submodel.svg) |
+| Suno | brand-suno | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/suno.svg) |
+| Sync | brand-sync | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/sync.svg) |
+| Tabbit | brand-tabbit | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/tabbit.svg) |
+| Targon | brand-targon | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/targon.svg) |
+| Tavily | brand-tavily | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/tavily.svg) |
+| Technology Innovation Institute | brand-tii | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/tii.svg) |
+| together.ai | brand-together | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/together.svg) |
+| TopazLabs | brand-topazlabs | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/topazlabs.svg) |
+| TuriX | brand-turix | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/turix.svg) |
+| TypeSafe AI | brand-typesafeai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/typesafeai.svg) |
+| Udio | brand-udio | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/udio.svg) |
+| UnionAlpha | brand-unionalpha | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/unionalpha.svg) |
+| Unsloth | brand-unsloth | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/unsloth.svg) |
+| Unstructured | brand-unstructured | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/unstructured.svg) |
+| Upsate | brand-upstage | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/upstage.svg) |
+| Vectorizer.AI | brand-vectorizerai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/vectorizerai.svg) |
+| Venice | brand-venice | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/venice.svg) |
+| VertexAI | brand-vertexai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/vertexai.svg) |
+| Viggle | brand-viggle | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/viggle.svg) |
+| Wafer | brand-wafer | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/wafer.svg) |
+| Weights & Biases | brand-wandb | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/wandb.svg) |
+| WaveSpeed | brand-wavespeed | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/wavespeed.svg) |
+| Windsurf | brand-windsurf | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/windsurf.svg) |
+| WorkersAI | brand-workersai | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/workersai.svg) |
+| WorldRouter | brand-worldrouter | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/worldrouter.svg) |
+| xpay | brand-xpay | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/xpay.svg) |
+| 轩辕 | brand-xuanyuan | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/xuanyuan.svg) |
+| Yandex | brand-yandex | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/yandex.svg) |
+| Yi | brand-yi | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/yi.svg) |
+| Zeabur | brand-zeabur | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/zeabur.svg) |
+| Zencoder | brand-zencoder | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/zencoder.svg) |
+| ZenMux | brand-zenmux | [Lobe Icons 1.107.0](https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/zenmux.svg) |
+| Heimdall | brand-heimdall | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/heimdall.svg) |
+| Hoarder | brand-hoarder | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/hoarder.svg) |
+| Linkace | brand-linkace | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/linkace.svg) |
+| Beszel | brand-beszel | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/beszel.svg) |
+| Dockge | brand-dockge | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dockge.svg) |
+| Dozzle | brand-dozzle | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dozzle.svg) |
+| Kubernetes Dashboard | brand-kubernetes-dashboard | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/kubernetes-dashboard.svg) |
+| Headlamp | brand-headlamp | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/headlamp.svg) |
+| Loki | brand-loki | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/loki.svg) |
+| Gatus | brand-gatus | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/gatus.svg) |
+| Healthchecks | brand-healthchecks | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/healthchecks.svg) |
+| Netbox | brand-netbox | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/netbox.svg) |
+| Nagios | brand-nagios | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/nagios.svg) |
+| Zabbix | brand-zabbix | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/zabbix.svg) |
+| Scrutiny | brand-scrutiny | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/scrutiny.svg) |
+| Wazuh | brand-wazuh | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/wazuh.svg) |
+| Kasm | brand-kasm | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/kasm.svg) |
+| Pocket Id | brand-pocket-id | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/pocket-id.svg) |
+| Lldap | brand-lldap | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/lldap.svg) |
+| Freeipa | brand-freeipa | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/freeipa.svg) |
+| Semaphore | brand-semaphore | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/semaphore.svg) |
+| Dokploy | brand-dokploy | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dokploy.svg) |
+| Cloudflare Zero Trust | brand-cloudflare-zero-trust | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/cloudflare-zero-trust.svg) |
+| Unbound | brand-unbound | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/unbound.svg) |
+| Powerdns | brand-powerdns | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/powerdns.svg) |
+| Pangolin | brand-pangolin | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/pangolin.svg) |
+| Umbrel | brand-umbrel | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/umbrel.svg) |
+| File Browser | brand-filebrowser | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/filebrowser.svg) |
+| Filerun | brand-filerun | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/filerun.svg) |
+| Filegator | brand-filegator | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/filegator.svg) |
+| Owntracks | brand-owntracks | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/owntracks.svg) |
+| Send | brand-send | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/send.svg) |
+| Stirling PDF | brand-stirling-pdf | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/stirling-pdf.svg) |
+| Paperless-ngx | brand-paperless-ngx | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/paperless-ngx.svg) |
+| Pdfding | brand-pdfding | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/pdfding.svg) |
+| Kopia | brand-kopia | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/kopia.svg) |
+| Borg | brand-borg | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/borg.svg) |
+| Synology DSM | brand-synology-dsm | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/synology-dsm.svg) |
+| Photoprism | brand-photoprism | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/photoprism.svg) |
+| Chevereto | brand-chevereto | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/chevereto.svg) |
+| Jackett | brand-jackett | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/jackett.svg) |
+| Tautulli | brand-tautulli | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/tautulli.svg) |
+| Autobrr | brand-autobrr | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/autobrr.svg) |
+| Whisparr | brand-whisparr | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/whisparr.svg) |
+| Profilarr | brand-profilarr | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/profilarr.svg) |
+| Requestrr | brand-requestrr | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/requestrr.svg) |
+| NZBGet | brand-nzbget | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/nzbget.svg) |
+| SABnzbd | brand-sabnzbd | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/sabnzbd.svg) |
+| Deluge | brand-deluge | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/deluge.svg) |
+| Pyload | brand-pyload | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/pyload.svg) |
+| Metube | brand-metube | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/metube.svg) |
+| Ytdl Material | brand-ytdl-material | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/ytdl-material.svg) |
+| Yt Dlp | brand-yt-dlp | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/yt-dlp.svg) |
+| Invidious | brand-invidious | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/invidious.svg) |
+| Piped | brand-piped | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/piped.svg) |
+| Airsonic | brand-airsonic | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/airsonic.svg) |
+| Koel | brand-koel | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/koel.svg) |
+| Slskd | brand-slskd | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/slskd.svg) |
+| Snapcast | brand-snapcast | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/snapcast.svg) |
+| Romm | brand-romm | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/romm.svg) |
+| Suwayomi | brand-suwayomi | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/suwayomi.svg) |
+| Tdarr | brand-tdarr | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/tdarr.svg) |
+| Fileflows | brand-fileflows | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/fileflows.svg) |
+| Handbrake | brand-handbrake | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/handbrake.svg) |
+| Ersatztv | brand-ersatztv | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/ersatztv.svg) |
+| Tvheadend | brand-tvheadend | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/tvheadend.svg) |
+| Threadfin | brand-threadfin | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/threadfin.svg) |
+| Rdt Client | brand-rdt-client | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/rdt-client.svg) |
+| Stash | brand-stash | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/stash.svg) |
+| Miniflux | brand-miniflux | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/miniflux.svg) |
+| Rss Bridge | brand-rss-bridge | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/rss-bridge.svg) |
+| Wallabag | brand-wallabag | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/wallabag.svg) |
+| Shiori | brand-shiori | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/shiori.svg) |
+| Omnivore | brand-omnivore | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/omnivore.svg) |
+| Outline | brand-outline | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/outline.svg) |
+| Mkdocs | brand-mkdocs | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mkdocs.svg) |
+| Nocodb | brand-nocodb | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/nocodb.svg) |
+| Excalidraw | brand-excalidraw | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/excalidraw.svg) |
+| Focalboard | brand-focalboard | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/focalboard.svg) |
+| Openproject | brand-openproject | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/openproject.svg) |
+| Plane | brand-plane | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/plane.svg) |
+| Mailpit | brand-mailpit | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mailpit.svg) |
+| Umami | brand-umami | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/umami.svg) |
+| Plausible | brand-plausible | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/plausible.svg) |
+| Osticket | brand-osticket | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/osticket.svg) |
+| Invoice Ninja | brand-invoice-ninja | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/invoice-ninja.svg) |
+| Grocy | brand-grocy | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/grocy.svg) |
+| Kitchenowl | brand-kitchenowl | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/kitchenowl.svg) |
+| Mosquitto | brand-mosquitto | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mosquitto.svg) |
+| Emqx | brand-emqx | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/emqx.svg) |
+| Double Take | brand-double-take | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/double-take.svg) |
+| Klipper | brand-klipper | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/klipper.svg) |
+| Mainsail | brand-mainsail | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mainsail.svg) |
+| Fluidd | brand-fluidd | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/fluidd.svg) |
+| Bambu Lab | brand-bambu-lab | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/bambu-lab.svg) |
+| pgAdmin | brand-pgadmin | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/pgadmin.svg) |
+| Valkey | brand-valkey | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/valkey.svg) |
+| Telegraf | brand-telegraf | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/telegraf.svg) |
+| Victoriametrics | brand-victoriametrics | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/victoriametrics.svg) |
+| Vector | brand-vector | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/vector.svg) |
+| Localai | brand-localai | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/localai.svg) |
+| IT-Tools | brand-it-tools | [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/it-tools.svg) |

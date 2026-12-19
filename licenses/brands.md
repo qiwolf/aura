@@ -806,3 +806,7 @@
 | [X](https://x.com) | 未列明 | [指南](https://about.x.com/en/who-we-are/brand-toolkit) |
 | [Zendesk](https://brandland.zendesk.com) | 未列明 | [指南](https://brandland.zendesk.com) |
 | [Zoho](https://www.zoho.com/branding) | 未列明 | — |
+
+## 其他网站图标
+
+[SubHD](https://subhd.tv/) 使用该站公开声明的 [180 × 180 PNG](https://subhd.tv/public/images/apple-touch-icon.png)。图标归原权利人所有。

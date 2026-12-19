@@ -189,8 +189,8 @@ func TestIconLibrary(t *testing.T) {
 	}
 	_, index, ok := bytes.Cut(raw, []byte("const brandIcons="))
 	var icons []struct{ ID, Name, File string }
-	if !ok || json.Unmarshal(index, &icons) != nil || len(icons) != 1000 {
-		t.Fatal("expected 1000 software icons")
+	if !ok || json.Unmarshal(index, &icons) != nil || len(icons) != 1710 {
+		t.Fatal("expected 1710 software icons")
 	}
 	ids := map[string]bool{}
 	names := map[string]bool{}
@@ -207,7 +207,7 @@ func TestIconLibrary(t *testing.T) {
 			t.Fatal(i)
 		}
 	}
-	for _, name := range []string{"WeChat", "QQ", "企业微信", "飞书", "支付宝", "钉钉", "百度网盘", "阿里云盘", "腾讯会议", "WPS", "飞牛NAS", "宝塔面板", "DeepSeek", "豆包", "微信读书", "哔哩哔哩漫画", "小红书", "高德地图", "小米", "1Panel"} {
+	for _, name := range []string{"WeChat", "QQ", "企业微信", "飞书", "支付宝", "钉钉", "百度网盘", "阿里云盘", "腾讯会议", "WPS", "飞牛NAS", "宝塔面板", "DeepSeek", "豆包", "微信读书", "哔哩哔哩漫画", "小红书", "高德地图", "小米", "1Panel", "Hermes Agent", "盘搜 PanSou", "SmartSTRM", "飞牛影视", "Codex"} {
 		if !names[name] {
 			t.Error("missing", name)
 		}

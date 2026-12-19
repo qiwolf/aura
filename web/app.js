@@ -244,6 +244,7 @@ function paintBrand(box,entry){
 }
 function iconName(id){
   if(!id)return '名称首字'
+  if(id==='subhd')return 'SubHD'
   if(id.startsWith('site-'))return '网站图标'
   return brands.get(id)?.name||auraIcons.get(id)?.[0]||id
 }
@@ -431,9 +432,55 @@ function layout(count){
   const rows=Math.floor((available+rowGap)/stride)
   const reserve=count>rows*columns ? 56:0
   const fit=Math.max(1,Math.floor((available+rowGap-reserve)/stride))
-  return columns*Math.min(8,fit)
+  const rowsPerPage=Math.min(8,fit)
+  // Keep the dots still when the last page has fewer rows.
+  tiles.style.minHeight=count>columns*rowsPerPage?(rowsPerPage*stride-rowGap)+'px':''
+  return columns*rowsPerPage
+}
+// Animate only the grid. The header, tabs and pager keep their positions.
+let stopPageMotion
+function changePage(next, renderPage=draw) {
+  next=Math.max(0,Math.min(pages-1,next))
+  if(pages<2||next===page)return
+  stopPageMotion?.()
+  const direction=Math.sign(next-page)
+  page=next
+  const grid=tiles.hidden?$('#layoutBoard'):tiles
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!grid.animate){
+    renderPage()
+    return
+  }
+  const rect=grid.getBoundingClientRect()
+  const old=grid.cloneNode(false)
+  old.removeAttribute('id')
+  old.classList.add('page-out')
+  old.inert=true
+  old.setAttribute('aria-hidden','true')
+  Object.assign(old.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px'})
+  // Reuse the outgoing nodes instead of fetching their images again.
+  const previous=Array.from(grid.children)
+  renderPage()
+  if(grid===tiles)tiles.classList.add('page-static')
+  old.append(...previous)
+  document.body.append(old)
+  document.documentElement.classList.add('paging')
+  const shift=direction*Math.min(rect.width*.34,320)
+  const frame=(x,opacity)=>({transform:'translate3d('+x+'px,0,0)',opacity})
+  old.animate([frame(0,1),frame(-shift,0)],{duration:210,easing:'cubic-bezier(.35,0,.65,1)',fill:'forwards'})
+  const incoming=grid.animate([frame(shift,0),frame(0,1)],{duration:360,easing:'cubic-bezier(.22,.8,.24,1)'})
+  const clear=()=>{
+    if(stopPageMotion!==clear)return
+    stopPageMotion=null
+    incoming.cancel()
+    old.remove()
+    document.documentElement.classList.remove('paging')
+  }
+  stopPageMotion=clear
+  incoming.finished.then(clear,clear)
 }
 function draw(resize=false) {
+  stopPageMotion?.()
+  tiles.classList.remove('page-static')
   if (!catalog) return
   if(desktop.draw())return
   const q=clean(search.value)
@@ -450,7 +497,7 @@ function draw(resize=false) {
     catalog.apps.length ? empty('还没有常用应用','选择应用',manage) : empty('目录为空','添加应用',()=>edit()))
   footer.replaceChildren()
   if (pages>1) for (let i=0;i<pages;i++) {
-    const b=button('',()=>{page=i;draw()},page===i?'active':'')
+    const b=button('',()=>changePage(i),page===i?'active':'')
     b.setAttribute('aria-label','第'+(i+1)+'页')
     footer.append(b)
   }
@@ -796,6 +843,9 @@ function edit(app={},onComplete) {
       if(!catalog.icons.includes(result.icon))catalog.icons.push(result.icon)
       icon.input.value=result.icon
       update()
+      const detail=(result.cached?'历史缓存':'本次下载')+' · '+result.width+' × '+result.height
+      summary.lastElementChild.textContent=detail
+      notify(detail+'，保存后生效')
     } catch(err) {if(extract.isConnected)report(err)}
     finally {extract.disabled=false;extract.textContent='提取图标'}
   })
@@ -881,6 +931,9 @@ document.onkeydown=e=>{
   if(e.target.closest('nav')&&['ArrowLeft','ArrowRight'].includes(e.key)){
     switchTo((labels.length+tab+(e.key==='ArrowLeft'?-1:1))%labels.length)
     $('nav .active').focus()
+  }else if(pages>1&&document.activeElement!==search&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault()
+    changePage(page+(e.key==='ArrowLeft'?-1:1))
   }
 }
 let touch
@@ -889,8 +942,7 @@ tiles.ontouchend=e=>{
   if(!touch||pages<2)return
   const t=e.changedTouches[0],dx=t.clientX-touch.clientX
   if(Math.abs(dx)>Math.max(50,Math.abs(t.clientY-touch.clientY)*1.5)){
-    page=Math.max(0,Math.min(pages-1,page-Math.sign(dx)))
-    draw()
+    changePage(page-Math.sign(dx))
   }
 }
 const desktop=createDesktop(tile,edit)
