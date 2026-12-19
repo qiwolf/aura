@@ -13,9 +13,28 @@
 
 绿点和蓝点仍然表示地址配置。蓝点加盾牌表示允许通过 Aura 代理。手动切换网络只影响路径选择。请从公网门户点击卡片，直接打开应用域名不会创建授权。
 
+## 域名与证书
+
+**泛域名解析可选，代理应用的独立主机名必需。** 只需拥有一个可管理的域名，就可以在它下面创建多个子域名，无需为每个应用购买新域名。若只能使用 `aura.example.org` 这一个主机名，v0.3.0 不能用 `/app/files/` 等路径代替独立主机名。普通导航和已有外网地址的直跳不受影响。
+
+假设门户为 `aura.example.org`，要代理文件和音乐两个应用。下表中的 DNS 记录都指向同一个公网 HTTPS 入口。可以使用 A 或 AAAA 记录指向入口 IP，或使用 CNAME 指向入口主机名。不要填写应用的内网 IP。
+
+| 方案 | 门户 DNS | 应用 DNS | HTTPS 证书覆盖范围 |
+| --- | --- | --- | --- |
+| 逐个配置，适合少量应用 | `aura.example.org` | 分别添加 `files.apps.example.org` 和 `music.apps.example.org` | 逐个签发，或用一张多域名证书列出三个主机名 |
+| 泛解析，适合经常新增应用 | `aura.example.org` | 添加一条 `*.apps.example.org` | 门户使用 `aura.example.org`，应用使用 `*.apps.example.org` |
+
+DNS 决定请求发往哪里，证书用于验证访问的主机名。两者可以独立选择，例如逐个配置 DNS，同时使用通配证书。已有同名 DNS 记录时，请检查实际解析结果。[DNS 通配规则](https://www.rfc-editor.org/rfc/rfc4592.html#section-3.3.1)
+
+**注意证书层级。** `*.example.org` 能覆盖 `aura.example.org`，不能覆盖 `files.apps.example.org`。`*.apps.example.org` 能覆盖 `files.apps.example.org`，不能覆盖 `apps.example.org` 本身或 `aura.example.org`。[TLS 通配证书规则](https://www.rfc-editor.org/rfc/rfc9525.html#section-7.1)
+
+使用泛解析后，新增同层应用通常不用再添加 DNS 记录或重新签发证书。仍须让 HTTPS 入口接收该主机名，在 `Routes` 中填写**具体主机名**，重启 Aura 后再勾选「允许代理」。不要把星号填进 `Portal` 或 `Host`。泛解析不会自动开放应用，未知主机名应被拒绝。
+
+应用主机名是固定配置，即使名称看起来随机，也不会随登录失效。30 秒是一次性启动票据的兑换期限。代理授权最迟在本次 Aura 登录满 8 小时后失效，退出或撤权可提前终止。证书仍须按期续签。
+
 ## 部署前
 
-准备一个 HTTPS 门户域名和每个应用独享的 HTTPS 域名。DNS 和证书需覆盖所有这些域名。确保 Aura 主机能直接访问目标，不要公开 Aura 的 HTTP 监听端口或目标服务的管理端口。只允许受信入口通过受保护的网络连接到后端。不要与不受信任的站点共享父域或敏感 Cookie。
+确保 Aura 主机能直接访问目标，不要公开 Aura 的 HTTP 监听端口或目标服务的管理端口。只允许受信入口通过受保护的网络连接到后端。不要与不受信任的站点共享父域或敏感 Cookie。
 
 管理员可编辑整个目录。当前没有多用户权限隔离或内置二次验证。高权限管理面板需要额外的访问限制。请保留应用自身认证，避免在共享浏览器上使用管理员会话。
 
@@ -30,7 +49,7 @@
   "Secret": "REPLACE_BEFORE_START",
   "Routes": {
     "files": {
-      "Host": "files.example.org",
+      "Host": "files.apps.example.org",
       "LAN": "http://10.20.30.40:8080/"
     }
   }
