@@ -662,20 +662,72 @@ function form(title,fields,submit,extra,back=manage) {
   node.onsubmit=e=>{e.preventDefault();submit()}
   show(title,node)
 }
+function orderGroup(list,from,to){
+  if(busy||from===to||to<0||to>=catalog.groups.length)return
+  const groups=[...catalog.groups]
+  groups.splice(to,0,groups.splice(from,1)[0])
+  const scroll=list.scrollTop
+  save({groups},()=>{
+    manageGroups()
+    const next=dialog.querySelector('.group-list')
+    next.scrollTop=scroll
+    next.children[to].scrollIntoView({block:'nearest'})
+  })
+}
+function groupGrip(list,index){
+  const grip=el('span','⠿','group-grip')
+  grip.title='拖动调整分组顺序'
+  grip.onpointerdown=e=>{
+    if(busy||e.button!==0||!e.isPrimary)return
+    e.preventDefault()
+    const pointer=e.pointerId,item=grip.parentElement
+    grip.setPointerCapture(pointer)
+    let to=index
+    item.classList.add('moving')
+    grip.onpointermove=ev=>{
+      if(ev.pointerId!==pointer)return
+      const box=list.getBoundingClientRect()
+      if(ev.clientY<box.top+24)list.scrollTop-=12
+      if(ev.clientY>box.bottom-24)list.scrollTop+=12
+      const rows=Array.from(list.children)
+      const at=rows.findIndex(n=>n.getBoundingClientRect().bottom>ev.clientY)
+      to=at<0?rows.length-1:at
+      rows.forEach((n,i)=>{
+        n.classList.toggle('insert-before',i===to&&to<index)
+        n.classList.toggle('insert-after',i===to&&to>index)
+      })
+    }
+    grip.onlostpointercapture=()=>{
+      grip.onpointermove=grip.onpointerup=grip.onlostpointercapture=null
+      for(const n of list.children)n.classList.remove('moving','insert-before','insert-after')
+    }
+    grip.onpointerup=ev=>{
+      if(ev.pointerId===pointer&&list.isConnected)orderGroup(list,index,to)
+    }
+  }
+  return grip
+}
 function manageGroups() {
   const tools=row(button('返回',manage),button('新建分组',()=>editGroup(),'primary'))
   tools.classList.add('tools')
   const list=el('div',null,'choices group-list')
   const counts=new Map()
   for(const app of catalog.apps)counts.set(app.group,(counts.get(app.group)||0)+1)
-  for(const name of catalog.groups){
+  for(const [index,name] of catalog.groups.entries()){
     const count=counts.get(name)||0
     const label=el('strong',name)
     label.append(el('small',count+' 个应用'))
-    const item=row(label,button('改名',()=>editGroup(name)),button('删除',()=>removeGroup(name,count),'danger'))
+    const arrows=[-1,1].map(delta=>{
+      const move=button(delta<0?'↑':'↓',()=>orderGroup(list,index,index+delta),'group-step')
+      move.disabled=index+delta<0||index+delta>=catalog.groups.length
+      move.title=(delta<0?'上移':'下移')+name
+      move.setAttribute('aria-label',move.title)
+      return move
+    })
+    const item=row(groupGrip(list,index),label,...arrows,button('改名',()=>editGroup(name)),button('删除',()=>removeGroup(name,count),'danger'))
     list.append(item)
   }
-  show('分组管理',tools,el('p','空分组可在编辑应用时选择，添加应用后显示在首页。','group-hint'),list)
+  show('分组管理',tools,el('p','拖动左侧手柄或点箭头排序，自动保存。空分组添加应用后显示在首页。','group-hint'),list)
   if(!catalog.groups.length)list.append(el('p','还没有分组','manage-empty'))
 }
 function saveGroupChange(groups,from,to) {
@@ -733,7 +785,7 @@ function networks() {
   cidrs.input.rows=5
   form('内网网段',[cidrs.label],()=>save({cidrs:cidrs.input.value.split(/[\s,，]+/).filter(Boolean)}))
 }
-function loginSettings(app,lan,wan) {
+function loginSettings(app,lan,wan,stored=app) {
   const panel=el('section',null,'login-settings')
   const method=field('登录方式','loginMode','','select')
   const profile=field('应用类型','loginProfile','','select')
@@ -756,9 +808,9 @@ function loginSettings(app,lan,wan) {
   const hint=el('p')
   panel.append(row(method.label,profile.label),hint,binding,guide)
   panel.dataset.bindingView=''
-  const changed=()=>!app.id||method.input.value!==(app.loginMode||'direct')||
-    profile.input.value!==(app.loginProfile||'')||lan.input.value.trim()!==(app.lan||'')||
-    wan.input.value.trim()!==(app.wan||'')
+  const changed=()=>!stored.id||method.input.value!==(stored.loginMode||'direct')||
+    profile.input.value!==(stored.loginProfile||'')||lan.input.value.trim()!==(stored.lan||'')||
+    wan.input.value.trim()!==(stored.wan||'')
   panel.updateBinding=()=>{
     const {state,bindings}=vaultStatus()
     const bound=app.id&&bindings[app.id]
@@ -794,8 +846,8 @@ function showRemoval(name,unstar,remove) {
   show('移除「'+name+'」',el('p','取消常用会保留应用。删除应用会从所有分组和图标夹移除它。'),
     row(button('取消',()=>dialog.close()),button('取消常用',unstar,'primary'),button('删除应用',remove,'danger')))
 }
-function edit(app={},onComplete,addToDesktop) {
-  const availableGroups=addToDesktop?labels.slice(2):catalog.groups
+function edit(app={},onComplete,saveDraft) {
+  const availableGroups=saveDraft?labels.slice(2):catalog.groups
   const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:availableGroups.includes('应用')?'应用':availableGroups[0]||'应用'))
   name.input.required=group.input.required=true
   const suggestions=el('datalist')
@@ -827,7 +879,7 @@ function edit(app={},onComplete,addToDesktop) {
     updateProxy()
     proxyFields.push(proxy.label,hint)
   }
-  const login=loginSettings(app,lan,wan)
+  const login=loginSettings(app,lan,wan,saveDraft?catalog.apps.find(a=>a.id===app.id)||{}:app)
   const description=field('用途','description',app.description), favorite=field('常用应用','favorite',app.favorite,'checkbox')
   const icon=field('图标','icon',app.icon||'','hidden')
   const choose=button('选择图标',()=>iconLibrary(icon.input.value,name.input.value,id=>{
@@ -864,7 +916,7 @@ function edit(app={},onComplete,addToDesktop) {
   update()
   if(icon.input.value.startsWith('brand-'))loadBrands().then(update).catch(()=>{})
   icon.input.onchange=name.input.oninput=update
-  const remove=app.id && button('删除',()=>{
+  const remove=app.id && !saveDraft && button('删除',()=>{
     if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)},onComplete)
   },'danger')
   form(app.id?'编辑应用':'添加应用',[icons,row(name.label,group.label),suggestions,lan.label,wan.label,...proxyFields,login.panel,description.label,favorite.label],()=>{
@@ -879,7 +931,7 @@ function edit(app={},onComplete,addToDesktop) {
     if(!value.name||!value.group||['常用','全部'].includes(value.group))return report(new Error('请输入名称和分组，分组不能为“常用”或“全部”'))
     value.group=availableGroups.find(g=>g.toLowerCase()===value.group.toLowerCase())||value.group
     if(!value.lan&&!value.wan)return report(new Error('至少填写一个地址'))
-    if(addToDesktop)return addToDesktop(value)
+    if(saveDraft)return saveDraft(value)
     const groups=catalog.groups.includes(value.group)?catalog.groups:[...catalog.groups,value.group]
     save({groups,apps:app.id?catalog.apps.map(a=>a.id===app.id?value:a):[...catalog.apps,value]},()=>{
       if(!app.id&&!onComplete){switchTo(1);page=Math.floor((catalog.apps.length-1)/capacity);draw()}
@@ -894,9 +946,9 @@ function edit(app={},onComplete,addToDesktop) {
       else dialog.close()
       notify('已保存')
     })
-  },remove,addToDesktop?()=>dialog.close():manage)
-  if(addToDesktop){
-    dialog.querySelector('form').prepend(el('small','添加后点「完成」一起保存桌面。需要绑定账号时，保存后再编辑应用。','group-hint'))
+  },remove,saveDraft?()=>dialog.close():manage)
+  if(saveDraft){
+    dialog.querySelector('form').prepend(el('small','返回桌面后点「完成」保存改动。绑定账号前请先完成整理。','group-hint'))
   }
 }
 function backup() {

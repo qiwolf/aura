@@ -233,20 +233,32 @@ function ensureGroup(group){
  b.dataset.tab=index
  nav.append(b)
 }
-function addApp(app){
+function revealApp(id){
+ folder=Object.keys(folders()).find(key=>folders()[key].items.includes(id))||''
+ fp=folder?Math.floor(folders()[folder].items.indexOf(id)/9):0
+ render(false,folder||id)
+ const tile=(folder?pop:board).querySelector('[data-id="'+id+'"]')
+ tile?.scrollIntoView({block:'nearest'})
+ return tile
+}
+function saveDraftApp(app){
  dialog.close()
  mark()
+ const previous=byID.get(app.id)
  ensureGroup(app.group)
- setApps([...apps,app])
- const group=labels.indexOf(app.group)
- for(const i of app.favorite?[0,1,group]:[1,group]){
-   const d=data[i]
-   if(d.mode==='free'||!d.rows.length)d.rows.push(row([app.id]))
-   else d.rows.at(-1).items.push(app.id)
- }
- if(tab!==1&&tab!==group&&!(tab===0&&app.favorite))tab=group
- render(false,app.id)
- toast('已添加「'+app.name+'」，点击完成保存')
+ setApps(previous?apps.map(a=>a.id===app.id?app:a):[...apps,app])
+ const belongs=(a,i)=>a&&(i===1||(i===0?a.favorite:a.group===labels[i]))
+ data.forEach((d,i)=>{
+   if(!belongs(app,i)){
+     if(belongs(previous,i))detach(d,app.id)
+   }else if(!belongs(previous,i)){
+     if(d.mode==='free'||!d.rows.length)d.rows.push(row([app.id]))
+     else d.rows.at(-1).items.push(app.id)
+   }
+ })
+ if(!belongs(app,tab))tab=labels.indexOf(app.group)
+ revealApp(app.id)
+ toast((previous?'已修改':'已添加')+'「'+app.name+'」，点击完成保存')
 }
 function detach(d,id){
  for(const r of d.rows)r.items=r.items.filter(k=>k!==id)
@@ -419,12 +431,14 @@ function moveOut(id){
 }
 function itemMenu(a,id){
  if(blank(id)){menu(a,[['删除空位',()=>change(()=>remove(id),true)]]);return}
+ const editAction=['编辑',()=>openEditor(byID.get(id),null,saveDraftApp)]
  if(folder){
  const f=folders()[folder]
- menu(a,[label(id),['移出图标夹',()=>moveOut(id)],['设为封面',()=>change(()=>f.cover=id)],['移到最前',()=>change(()=>{remove(id);f.items.unshift(id)})]])
+ menu(a,[label(id),editAction,['移出图标夹',()=>moveOut(id)],['设为封面',()=>change(()=>f.cover=id)],['移到最前',()=>change(()=>{remove(id);f.items.unshift(id)})]])
  return
  }
  const actions=[label(id)]
+ if(!folders()[id])actions.push(editAction)
  if(folders()[id])actions.push(['打开图标夹',()=>open(id)],['解散图标夹',()=>unpack(id)],'')
  actions.push(['从这里换行',()=>change(()=>{
  const r=locate(id),at=r.items.indexOf(id)
@@ -464,7 +478,7 @@ document.addEventListener('click',e=>{
  switch(act){
  case 'tile':if(edit&&!folders()[id])itemMenu(a,id);else open(id);break
  case 'edit': case 'folderEdit':start();break
- case 'add':openEditor({favorite:tab===0},null,addApp);break
+ case 'add':openEditor({favorite:tab===0},null,saveDraftApp);break
  case 'done':finish(true);break
  case 'cancel':finish(false);break
  case 'undo':undo();break
@@ -480,6 +494,11 @@ document.addEventListener('click',e=>{
  }
 })
 
+document.addEventListener('contextmenu',e=>{
+ if(drag?.searching&&e.target.closest('.tiles a.app')){
+   e.preventDefault();e.stopPropagation()
+ }
+},true)
 document.addEventListener('contextmenu',e=>{
  const a=e.target.closest('.tile')
  if(!a||!edit)return
@@ -506,7 +525,7 @@ function highlight(target,cls){
  if(target)target.classList.add(cls)
 }
 function activate(p){
- if(!drag||p!==drag||busy)return
+ if(!drag||p!==drag||busy||!p.node.isConnected||dialog.open)return
  const node=p.node
  p.active=true
  if(document.documentElement.setPointerCapture)document.documentElement.setPointerCapture(p.pointer)
@@ -517,7 +536,14 @@ function activate(p){
  g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.margin='0'
  p.dx=p.x-r.left;p.dy=p.y-r.top
  p.ghost=g
- if(!edit){
+ if(p.searching){
+   tab=1
+   start()
+   p.node=revealApp(p.id)
+   p.node.classList.add('search-hit')
+   const hit=p.node
+   setTimeout(()=>hit.classList.remove('search-hit'),2200)
+ }else if(!edit){
  start()
  const offset=lines.findIndex(l=>l.items.includes(p.id))
  if(offset>=0&&Math.floor(offset/limit)!==page){page=Math.floor(offset/limit);render()}
@@ -538,12 +564,12 @@ function activate(p){
 }
 function positionGhost(p,x,y){p.ghost.style.left=x-p.dx+'px';p.ghost.style.top=y-p.dy+'px'}
 document.addEventListener('pointerdown',e=>{
- if(busy||dialog.open||drag||e.button!==0||search.value.trim()||$('.menu'))return
+ if(busy||dialog.open||drag||e.button!==0||$('.menu'))return
  let a=e.target.closest('.tile,.grip,.tiles a.app')
  if(!a)return
  const rowDrag=a.classList.contains('grip')
  if(rowDrag)a=a.closest('.desk-row')
- const p=drag={x:e.clientX,y:e.clientY,id:a.dataset.id,row:rowDrag?+a.dataset.row:null,node:a,pointer:e.pointerId}
+ const p=drag={searching:!!search.value.trim(),x:e.clientX,y:e.clientY,id:a.dataset.id,row:rowDrag?+a.dataset.row:null,node:a,pointer:e.pointerId}
  if(!edit)p.timer=setTimeout(()=>activate(p),500)
 })
 // Capture on a persistent element: both the tile and the pager are rebuilt
@@ -662,6 +688,7 @@ document.addEventListener('pointermove',e=>{
   clearTimeout(p.timer)
   if(!edit&&e.pointerType==='touch'){drag=null;return}
   activate(p)
+  if(!p.active)return
  }
  e.preventDefault();point(e.clientX,e.clientY)
 },{passive:false})

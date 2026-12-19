@@ -106,3 +106,5 @@ html.paging{overflow-x:clip}
 .drag-cues i:last-child{right:4px}
 .drag-cues svg{width:21px}
 .drag-cues[data-active=prev] i:first-child,.drag-cues[data-active=next] i:last-child,.pages button.drag-target{background:#e1dbff;color:#211b40}
+.tiles a.app{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile.search-hit .icon{outline:2px solid #eeeaff;outline-offset:4px;box-shadow:0 0 24px #ba9fff99}
