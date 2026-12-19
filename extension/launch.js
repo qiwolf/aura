@@ -41,7 +41,7 @@ if (location.origin==='http://127.0.0.1:18767' && ['/','/index.html'].includes(l
     const id=e.target.closest('[data-aura-bind]')?.dataset.auraBind
     if(id){send({kind:'edit',id});return}
     const tile=e.type==='keydown'?document.querySelector('a.app'):e.target.closest('a.app')
-    if(!tile || !catalog)return
+    if(!tile || !catalog || tile.dataset.auraProxy==='true')return
     const url=new URL(tile.href)
     const app=catalog.apps.find(a=>url.pathname==='/go/'+a.id)
     const mode=url.searchParams.get('mode')

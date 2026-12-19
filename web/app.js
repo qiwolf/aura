@@ -66,7 +66,7 @@ async function api(path='/api/catalog', method='GET', data) {
 }
 function network() {
   if (!catalog) return
-  const auto = '自动 · ' + catalog.network
+  const auto = '自动 · ' + (catalog.publicGateway ? '外网' : catalog.network)
   mode.options[0].textContent = auto
   $('#net').textContent = mode.selectedOptions[0].textContent
   $('header label i').style.background = $('#net').textContent.includes('外网') ? '#a4caff' : ''
@@ -91,9 +91,9 @@ async function refresh() {
   try {
     const data = await api()
     if (busy || snapshot !== catalog || dialog.open) return
-    if (snapshot && data.network !== snapshot.network) mode.value = 'auto'
-    if (!snapshot || data.version !== snapshot.version) install(data)
-    else {catalog.network = data.network; network()}
+    if (snapshot && (data.network !== snapshot.network || data.publicGateway !== snapshot.publicGateway)) mode.value = 'auto'
+    if (!snapshot || data.version !== snapshot.version || data.network !== snapshot.network ||
+        data.publicGateway !== snapshot.publicGateway || JSON.stringify(data.proxyApps)!==JSON.stringify(snapshot.proxyApps)) install(data)
   } catch (e) {
     if (!catalog) tiles.replaceChildren(empty('目录加载失败','重试',refresh))
     report(e)
@@ -104,7 +104,8 @@ async function save(changes, after = () => dialog.close()) {
   busy = true
   dialog.inert = true
   try {
-    install(await api('/api/catalog','PUT',{...catalog,...changes}))
+    const {publicGateway,proxyApps,...editable}=catalog
+    install(await api('/api/catalog','PUT',{...editable,...changes}))
     after()
   } catch(e) {report(e)}
   finally {busy = false;dialog.inert = false}
@@ -324,9 +325,13 @@ function symbol(app,defer=false) {
   }
   return box
 }
+function proxyEnabled(app) {
+  return !!(app.allowProxy && app.lan && catalog.proxyApps?.includes(app.id))
+}
 function target(app) {
-  if (mode.value !== 'auto') return app[mode.value]
-  return catalog.network === '内网' ? app.lan || app.wan : app.wan
+  if (mode.value==='lan') return app.lan
+  if (mode.value==='auto' && !catalog.publicGateway && catalog.network==='内网') return app.lan || app.wan
+  return app.wan || (proxyEnabled(app) ? '通过 Aura 代理访问' : '')
 }
 // Address availability is independent of the current route and service health.
 function entryIcon(app) {
@@ -334,6 +339,10 @@ function entryIcon(app) {
   const wan=!!app.wan?.trim()
   wrap.dataset.access=wan?'wan':'lan'
   wrap.title=wan?'已配置外网地址':'仅内网'
+  if(proxyEnabled(app)){
+    wrap.title=(wan?wrap.title:'仅配置内网地址')+' · 已允许 Aura 代理'
+    wrap.dataset.proxy='true'
+  }
   wrap.setAttribute('role','img')
   wrap.setAttribute('aria-label',wrap.title)
   wrap.append(symbol(app))
@@ -343,6 +352,8 @@ function tile(app) {
   const node=el('a',null,'app')
   node.href='/go/'+encodeURIComponent(app.id)+'?mode='+mode.value
   node.target='_blank'
+  if(!app.wan && proxyEnabled(app) && mode.value!=='lan' &&
+     (mode.value==='wan'||catalog.publicGateway||catalog.network!=='内网'))node.dataset.auraProxy='true'
   node.rel='noopener noreferrer'
   node.title=[app.name,app.description,target(app)].filter(Boolean).join(' · ')
   node.onclick=e=>{
@@ -458,8 +469,56 @@ function bindingLabel(state,bound){
 document.addEventListener('aura-vault-change',()=>{
   if(dialog.open)dialog.querySelectorAll('[data-binding-view]').forEach(node=>node.updateBinding())
 })
+// Keep the filter while navigating inside this dialog, independent of the home search.
+let managerQuery=''
+dialog.onclose=()=>{if(!dialog.open)managerQuery=''}
+const normalizeTerm=s=>(s||'').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]+/gu,'')
+function inOrder(value,term) {
+  let cursor=0
+  for(const ch of term){
+    const i=value.indexOf(ch,cursor)
+    if(i<0)return false
+    cursor=i+ch.length
+  }
+  return true
+}
 function manage() {
+  if(!dialog.open)managerQuery=''
   const list=el('div',null,'choices')
+  const entries=[]
+  const input=el('input')
+  input.type='search'
+  input.id='manageSearch'
+  input.placeholder='名称、分组、用途或地址'
+  input.setAttribute('aria-label','搜索管理应用')
+  input.autocomplete='off'
+  input.value=managerQuery
+  const clear=button('清空',()=>{input.value='';filter();input.focus()})
+  clear.setAttribute('aria-label','清空管理搜索')
+  const bar=el('div',null,'manage-search')
+  bar.append(input,clear)
+  const emptyResult=el('p','没有匹配的应用','manage-empty')
+  emptyResult.setAttribute('role','status')
+  function filter(){
+    managerQuery=input.value
+    clear.hidden=!managerQuery
+    const terms=managerQuery.split(/\s+/).map(normalizeTerm).filter(Boolean)
+    const matches=[],fuzzy=[]
+    for(const {node,fields} of entries){
+      if(terms.every(t=>fields.some(v=>v.includes(t))))matches.push(node)
+      else if(terms.every(t=>fields.some(v=>inOrder(v,t))))fuzzy.push(node)
+    }
+    list.replaceChildren(...matches,...fuzzy)
+    if(!list.childElementCount)list.append(emptyResult)
+    list.scrollTop=0
+  }
+  input.oninput=filter
+  input.onkeydown=e=>{
+    if(e.isComposing||e.keyCode===229)return
+    if(e.key==='Escape'&&input.value){e.preventDefault();clear.click()}
+    if(e.key==='Enter'){e.preventDefault();list.querySelector('.edit')?.click()}
+    if(e.key==='ArrowDown'){e.preventDefault();list.querySelector('.edit')?.focus()}
+  }
   for (const a of catalog.apps) {
     const name=el('strong',a.name)
     const meta=el('small')
@@ -486,7 +545,8 @@ function manage() {
     },'fav')
     star.setAttribute('aria-pressed',!!a.favorite)
     star.setAttribute('aria-label',(a.favorite?'移除常用 ':'标记常用 ')+a.name)
-    list.append(row(open,star))
+    const fields=[a.name,a.group,a.description,a.lan,a.wan].map(normalizeTerm)
+    entries.push({node:row(open,star),fields})
   }
   const tools=row(button('添加应用',()=>edit(),'primary'),button('内网网段',networks),button('备份恢复',backup))
   tools.classList.add('tools')
@@ -500,7 +560,9 @@ function manage() {
     try{localStorage.setItem('aura.grid.size',iconSize)}catch{}
     draw(true)
   }
-  show('管理应用',tools,density.label,list)
+  filter()
+  show('管理应用',tools,density.label,bar,list)
+  if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true})
 }
 function field(text,name,value='',kind='text') {
   const input=el(kind==='textarea'||kind==='select'?kind:'input')
@@ -592,6 +654,24 @@ function edit(app={}) {
   for(const g of new Set([...groups,...labels.slice(2)])) suggestions.append(new Option(g,g))
   group.input.setAttribute('list','groups')
   const lan=field('内网地址','lan',app.lan,'url'), wan=field('外网地址','wan',app.wan,'url')
+  const proxy=field('允许代理','allowProxy',app.allowProxy,'checkbox')
+  const proxyFields=[]
+  if(Array.isArray(catalog.proxyApps)){
+    const hint=el('small',null,'proxy-hint')
+    hint.id='proxyHint'
+    proxy.input.setAttribute('aria-describedby',hint.id)
+    const updateProxy=()=>{
+      const listed=catalog.proxyApps.includes(app.id)
+      const changed=!lan.input.value || lan.input.value.trim()!==app.lan
+      proxy.input.disabled=!listed || changed || !!wan.input.value.trim()
+      if(proxy.input.disabled)proxy.input.checked=false
+      hint.textContent=!listed?'此应用未列入服务器代理名单。':changed?'修改内网地址后需重新配置代理。':
+        wan.input.value?'已设置外网地址，将直接访问并关闭代理。':'从外网经 Aura 访问内网应用，需先登录 Aura。扩展不会自动填写账号。'
+    }
+    for(const f of [lan,wan])f.input.addEventListener('input',updateProxy)
+    updateProxy()
+    proxyFields.push(proxy.label,hint)
+  }
   const login=loginSettings(app,lan,wan)
   const description=field('用途','description',app.description), favorite=field('常用应用','favorite',app.favorite,'checkbox')
   const icon=field('图标','icon',app.icon||'','hidden')
@@ -629,10 +709,12 @@ function edit(app={}) {
   const remove=app.id && button('删除',()=>{
     if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)})
   },'danger')
-  form(app.id?'编辑应用':'添加应用',[icons,row(name.label,group.label),suggestions,lan.label,wan.label,login.panel,description.label,favorite.label],()=>{
+  form(app.id?'编辑应用':'添加应用',[icons,row(name.label,group.label),suggestions,lan.label,wan.label,...proxyFields,login.panel,description.label,favorite.label],()=>{
     if(extract.disabled)return report(new Error('请等待图标提取完成'))
     const value={...app,id:app.id || 'app-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join(''),favorite:favorite.input.checked}
     for(const {input} of [name,group,lan,wan,description,icon,login.method,login.profile])value[input.name]=input.value.trim()
+    if(proxyFields.length)value.allowProxy=proxy.input.checked
+    else if(app.allowProxy && value.lan!==app.lan)value.allowProxy=false
     if(!Object.hasOwn(loginModes,value.loginMode))return report(new Error('请选择登录方式'))
     if(value.loginMode==='direct')value.loginProfile=''
     else if(!Object.hasOwn(loginProfiles,value.loginProfile))return report(new Error('请选择应用类型'))
@@ -669,7 +751,8 @@ function backup() {
     try {
       const {apps,cidrs}=JSON.parse(await file.text())
       if(!Array.isArray(apps)||!Array.isArray(cidrs))throw new Error('无效的备份文件')
-      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录。确定恢复？'))save({apps,cidrs})
+      for(const app of apps) delete app.allowProxy
+      if(picker.isConnected&&confirm('将用 '+apps.length+' 个应用和 '+cidrs.length+' 个网段覆盖当前目录并关闭代理授权。确定恢复？'))save({apps,cidrs})
     } catch(err) {report(err)}
     picker.value=''
   }

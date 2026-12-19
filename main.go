@@ -34,6 +34,7 @@ var extensionFiles embed.FS
 var key = regexp.MustCompile("^[a-zA-Z0-9_-]{1,128}$")
 
 type App struct {
+	AllowProxy   bool   `json:"allowProxy,omitempty"`
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Group        string `json:"group"`
@@ -50,12 +51,15 @@ type Catalog struct {
 	Apps  []App    `json:"apps"`
 }
 type View struct {
+	ProxyApps     []string `json:"proxyApps,omitempty"`
+	PublicGateway bool     `json:"publicGateway,omitempty"`
 	Catalog
 	Network string   `json:"network"`
 	Icons   []string `json:"icons"`
 	Version string   `json:"version"`
 }
 type server struct {
+	gateway   *gateway
 	mu        sync.RWMutex
 	dir, host string
 	catalog   Catalog
@@ -203,17 +207,35 @@ func (s *server) catalogAPI(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "目录已更新，请刷新后重试", 409)
 			return
 		}
+		for _, a := range in.Apps {
+			if a.AllowProxy && !s.gateway.eligible(a) {
+				http.Error(w, "此地址未授权代理", 400)
+				return
+			}
+		}
 		if save(s.dir, in.Catalog) != nil {
 			http.Error(w, "保存目录失败", 500)
 			return
 		}
 		s.catalog = in.Catalog
+		if s.gateway != nil {
+			s.gateway.prune()
+		}
 	} else {
 		s.mu.RLock()
 		defer s.mu.RUnlock()
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(View{s.catalog, s.catalog.network(r.RemoteAddr), s.icons(), s.catalog.version()})
+	v := View{Catalog: s.catalog, Network: s.catalog.network(r.RemoteAddr), Icons: s.icons(), Version: s.catalog.version(), PublicGateway: r.Context().Value(edgeRequest{}) == true}
+	if v.PublicGateway {
+		v.Network = "外网"
+	}
+	for _, a := range s.catalog.Apps {
+		if s.gateway.eligible(a) {
+			v.ProxyApps = append(v.ProxyApps, a.ID)
+		}
+	}
+	json.NewEncoder(w).Encode(v)
 }
 
 // Pin generated extensions to the configured endpoint. Never use forwarded headers.
@@ -274,7 +296,16 @@ func (s *server) handler() http.Handler {
 	mux.HandleFunc("GET /aura-extension.zip", s.downloadExtension)
 	mux.HandleFunc("GET /go/{id}", func(w http.ResponseWriter, r *http.Request) {
 		s.mu.RLock()
-		dest := s.catalog.target(r.PathValue("id"), r.URL.Query().Get("mode"), r.RemoteAddr)
+		mode, id := r.URL.Query().Get("mode"), r.PathValue("id")
+		public := r.Context().Value(edgeRequest{}) == true
+		if public && (mode == "auto" || mode == "") {
+			mode = "wan"
+		}
+		dest := s.catalog.target(id, mode, r.RemoteAddr)
+		if public && mode == "wan" && dest == "" && s.gateway.launch(w, r, id) {
+			s.mu.RUnlock()
+			return
+		}
 		s.mu.RUnlock()
 		if dest == "" {
 			http.Error(w, "当前网络没有可用入口，请返回导航页切换网络。", 404)
@@ -421,6 +452,18 @@ func main() {
 		}
 	} else {
 		log.Print("警告：管理员认证已关闭")
+	}
+	if path := os.Getenv("AURA_GATEWAY_FILE"); path != "" {
+		site, ok := h.(*adminSite)
+		if !ok {
+			log.Fatal("gateway requires authentication")
+		}
+		s.gateway, e = loadGateway(path, s, site)
+		if e != nil {
+			log.Fatal(e)
+		}
+		h = s.gateway
+		go s.gateway.watch()
 	}
 	log.Printf("http://%s · %d 个入口", s.host, len(s.catalog.Apps))
 	log.Fatal((&http.Server{Addr: listen, Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 12 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 45 * time.Second}).ListenAndServe())
