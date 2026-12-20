@@ -19,7 +19,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -47,7 +46,10 @@ type provider struct {
 	salt, digest        []byte
 	slots               chan struct{}
 	mu                  sync.Mutex
-	sessions            map[string]time.Time
+	sessions            map[string]*deviceSession
+	sessionPath         string
+	retired             bool
+	verify              sync.Mutex
 	failed              []time.Time
 	manager             *manage.Manager
 	grants              *grantStore
@@ -55,7 +57,7 @@ type provider struct {
 
 const realm = "/realms/aura"
 const protocol = realm + "/protocol/openid-connect/"
-const sessionLifetime = 8 * time.Hour
+const sessionLifetime = 90 * 24 * time.Hour
 const sessionName = "aura_session"
 const csrfName = "aura_form"
 const iterations = 600000
@@ -112,7 +114,7 @@ func newProvider(path, host string) (*provider, error) {
 		return nil, errors.New("RSA 签名密钥无效")
 	}
 	sum := sha256.Sum256(x509.MarshalPKCS1PublicKey(&rsaKey.PublicKey))
-	p := &provider{cfg: cfg, origin: "http://" + host, issuer: "http://" + host + realm, kid: hex.EncodeToString(sum[:12]), signing: rsaKey, salt: salt, digest: digest, slots: make(chan struct{}, 2), sessions: map[string]time.Time{}}
+	p := &provider{cfg: cfg, origin: "http://" + host, issuer: "http://" + host + realm, kid: hex.EncodeToString(sum[:12]), signing: rsaKey, salt: salt, digest: digest, slots: make(chan struct{}, 2), sessions: map[string]*deviceSession{}}
 	p.initManager()
 	return p, nil
 }
@@ -124,28 +126,6 @@ func cookieVal(r *http.Request, k string) string {
 }
 func setCookie(w http.ResponseWriter, k, v string, age int) {
 	http.SetCookie(w, &http.Cookie{Name: k, Value: v, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: age})
-}
-func (p *provider) active(id string) bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	t, ok := p.sessions[id]
-	return ok && time.Since(t) < sessionLifetime
-}
-func (p *provider) newSession(old string) string {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	delete(p.sessions, old)
-	for k, t := range p.sessions {
-		if time.Since(t) >= sessionLifetime {
-			delete(p.sessions, k)
-		}
-	}
-	if len(p.sessions) >= 128 {
-		return ""
-	}
-	id := randomID()
-	p.sessions[id] = time.Now()
-	return id
 }
 func (p *provider) passwordOK(name, password string) bool {
 	digest, e := pbkdf2.Key(sha256.New, password, p.salt, iterations, 32)
@@ -169,7 +149,7 @@ var loginTemplate = template.Must(template.New("login").Parse(authPage + `<form 
 func (p *provider) login(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Referrer-Policy", "same-origin")
 	next := "/"
-	if s := r.FormValue("next"); strings.HasPrefix(s, protocol+"auth?") && !strings.ContainsAny(s, "\r\n#") {
+	if s := r.FormValue("next"); validLaunch(s) || strings.HasPrefix(s, protocol+"auth?") && !strings.ContainsAny(s, "\r\n#") {
 		next = s
 	}
 	render := func(code int, msg string) {
@@ -183,8 +163,12 @@ func (p *provider) login(w http.ResponseWriter, r *http.Request) {
 		render(200, "")
 		return
 	}
-	if r.Method != "POST" || r.Header.Get("Origin") != p.origin || r.PostFormValue("csrf") == "" || r.PostFormValue("csrf") != cookieVal(r, csrfName) {
-		http.Error(w, "请刷新页面重新登录", 403)
+	if r.Method != "POST" || r.Header.Get("Origin") != p.origin {
+		http.Error(w, "请求来源无效", 403)
+		return
+	}
+	if r.PostFormValue("csrf") == "" || r.PostFormValue("csrf") != cookieVal(r, csrfName) {
+		render(403, "登录页面已过期，请重新输入账号和密码。")
 		return
 	}
 	if !p.checkLimit() {
@@ -205,13 +189,13 @@ func (p *provider) login(w http.ResponseWriter, r *http.Request) {
 		render(401, "账号或密码不正确")
 		return
 	}
-	sid := p.newSession(cookieVal(r, sessionName))
+	sid := p.issueSession(cookieVal(r, sessionName), r.UserAgent())
 	if sid == "" {
-		render(429, "当前会话已满")
+		render(503, "登录会话已满或存储不可用")
 		return
 	}
 	setCookie(w, csrfName, "", -1)
-	setCookie(w, sessionName, sid, int(sessionLifetime.Seconds()))
+	sessionCookie(w, r, sid)
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 func (p *provider) wrap(next http.Handler) http.Handler {
@@ -225,6 +209,9 @@ func (p *provider) wrap(next http.Handler) http.Handler {
 			r.Body = http.MaxBytesReader(w, r.Body, 16384)
 		}
 		switch r.URL.Path {
+		case "/api/security":
+			p.security(w, r)
+			return
 		case "/login":
 			p.login(w, r)
 			return
@@ -252,18 +239,18 @@ func (p *provider) wrap(next http.Handler) http.Handler {
 				return
 			}
 			p.mu.Lock()
-			delete(p.sessions, cookieVal(r, sessionName))
+			delete(p.sessions, sessionKey(cookieVal(r, sessionName)))
+			err := p.saveSessions()
 			p.mu.Unlock()
+			if err != nil {
+				http.Error(w, "无法保存退出状态", 503)
+				return
+			}
 			setCookie(w, sessionName, "", -1)
 			w.WriteHeader(204)
 			return
 		}
-		if !p.active(cookieVal(r, sessionName)) {
-			if r.Method == "GET" && slices.Contains([]string{"/", "/index.html"}, r.URL.Path) {
-				http.Redirect(w, r, "/login", 303)
-				return
-			}
-			http.Error(w, "请先登录 Aura", 401)
+		if !p.authorized(w, r, next) {
 			return
 		}
 		w.Header().Set("X-Aura-Signed-In", "1")

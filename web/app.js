@@ -43,11 +43,12 @@ async function api(path='/api/catalog', method='GET', data) {
     options.body = JSON.stringify(data)
   }
   const response = await fetch(path, options)
-  if(response.status===401){location.replace('/login');throw new Error('请重新登录')}
+  if(response.status===401){security.signIn();throw new Error('请重新登录')}
+  if(response.status===423){security.check(true);throw new Error('请先解锁 Aura')}
   if(response.headers.get('X-Aura-Signed-In')==='1'&&!$('#logout')){
     const logout=button('',async()=>{
       const res=await fetch('/logout',{method:'POST',headers:{'X-Aura':'1'}})
-      if(res.ok)location.replace('/login')
+      if(res.ok)security.signIn()
       else notify('退出失败，请重试')
     })
     logout.id='logout'
@@ -105,7 +106,7 @@ function install(data) {
 }
 let refreshing = false
 async function refresh() {
-  if (busy || refreshing || desktop.active() || dialog.open) return
+  if (security.covered() || busy || refreshing || desktop.active() || dialog.open) return
   const snapshot = catalog
   refreshing = true
   try {
@@ -204,7 +205,7 @@ async function adminSettings() {
       submit.disabled=true
       try {
         await api('/api/admin','PUT',{username:user.input.value.trim(),currentPassword:old.input.value,newPassword:next.input.value})
-        location.replace('/login')
+        security.signIn()
       } catch(err) {
         if(submit.isConnected){submit.disabled=false;report(err)}
       }
@@ -212,6 +213,7 @@ async function adminSettings() {
     const back=user.input.form.querySelector('button')
     back.textContent='取消'
     back.onclick=()=>dialog.close()
+    user.input.form.before(row(button('登录与安全',security.settings),button('立即锁定',security.lock)))
   } catch(err){report(err)}
 }
 
@@ -1027,6 +1029,4 @@ function resizeGrid(){
 }
 new ResizeObserver(resizeGrid).observe(nav)
 window.addEventListener('resize',resizeGrid)
-window.addEventListener('online',refresh)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-refresh()
+security.start()

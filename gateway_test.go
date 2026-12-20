@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestGatewayLifecycle(t *testing.T) {
@@ -26,7 +25,7 @@ func TestGatewayLifecycle(t *testing.T) {
 	u, _ := url.Parse(upstream.URL)
 	s := &server{host: "portal", catalog: Catalog{Apps: []App{{ID: "demo", LAN: u.String(), AllowProxy: true}}}}
 	site := &adminSite{}
-	p := &provider{sessions: map[string]time.Time{"sid": time.Now()}}
+	p := &provider{sessions: map[string]*deviceSession{sessionKey("sid"): freshDevice("")}}
 	site.current.Store(p)
 	host := "demo.example.test"
 	g := &gateway{site: site, srv: s, Portal: "portal.example.test", Secret: randomID(), Routes: map[string]*route{"demo": {Host: host, LAN: u.String(), proxy: gatewayProxy(u)}}, tickets: map[string]*grant{}, sessions: map[string]*grant{}}
@@ -126,7 +125,7 @@ func TestEasyTierScope(t *testing.T) {
 func TestAutomaticGatewayCatalog(t *testing.T) {
 	s := &server{dir: t.TempDir(), catalog: Catalog{CIDRs: []string{}, Apps: []App{}}}
 	site := &adminSite{}
-	site.current.Store(&provider{sessions: map[string]time.Time{"sid": time.Now()}})
+	site.current.Store(&provider{sessions: map[string]*deviceSession{sessionKey("sid"): freshDevice("")}})
 	path := s.dir + "/gateway.json"
 	if err := os.WriteFile(path, []byte(`{"Portal":"portal.example.test","Secret":"`+randomID()+`","Domain":"apps.example.test","AllowedCIDRs":["10.20.30.0/24"]}`), 0600); err != nil {
 		t.Fatal(err)

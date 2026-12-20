@@ -304,6 +304,10 @@ func (s *server) downloadExtension(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) handler() http.Handler {
 	mux := http.NewServeMux()
+	// The authentication wrapper intercepts this path unless -no-auth was explicit.
+	mux.HandleFunc("GET /api/security", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	})
 	mux.HandleFunc("GET /api/catalog", s.catalogAPI)
 	mux.HandleFunc("PUT /api/catalog", s.catalogAPI)
 	mux.HandleFunc("GET /aura-extension.zip", s.downloadExtension)
@@ -375,7 +379,7 @@ func (s *server) handler() http.Handler {
 			path = "/index.html"
 		}
 		switch path {
-		case "/index.html", "/veil.webp", "/app.js", "/brands.js", "/finish.css", "/desktop.js", "/desktop.css":
+		case "/index.html", "/veil.webp", "/app.js", "/brands.js", "/finish.css", "/desktop.js", "/desktop.css", "/security.js", "/security.css":
 		default:
 			if !strings.HasPrefix(path, "/assets/") {
 				http.NotFound(w, r)

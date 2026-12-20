@@ -26,14 +26,14 @@ import (
 // Publish an immutable provider per account version. Each version owns its
 // sessions and OIDC grants, so even a login racing a reset cannot reissue access.
 type adminSite struct {
-	next             http.Handler
-	host, path, code string
-	writer           sync.Mutex
-	current          atomic.Pointer[provider]
+	next                          http.Handler
+	host, path, code, sessionPath string
+	writer                        sync.Mutex
+	current                       atomic.Pointer[provider]
 }
 
 func withAdmin(next http.Handler, dir, path, host string, requireCode bool) (http.Handler, error) {
-	a := &adminSite{next: next, host: host, path: path}
+	a := &adminSite{next: next, host: host, path: path, sessionPath: filepath.Join(dir, "sessions.json")}
 	if path == "" {
 		base := filepath.Join(dir, "auth")
 		a.path = filepath.Join(base, "admin.json")
@@ -49,6 +49,10 @@ func withAdmin(next http.Handler, dir, path, host string, requireCode bool) (htt
 	}
 	p, err := newProvider(a.path, host)
 	if err != nil {
+		return nil, err
+	}
+	p.sessionPath = a.sessionPath
+	if err := p.loadSessions(); err != nil {
 		return nil, err
 	}
 	a.current.Store(p)
@@ -204,6 +208,7 @@ func (a *adminSite) create(name, pw string) error {
 	if err = os.Rename(tmp, base); err != nil {
 		return err
 	}
+	p.sessionPath = a.sessionPath
 	a.current.Store(p)
 	return nil
 }
@@ -265,11 +270,13 @@ func (a *adminSite) account(w http.ResponseWriter, r *http.Request, p *provider)
 	}
 	cfg := p.cfg
 	cfg.Username = input.Username
-	if input.NewPassword != "" {
-		if err := encodePassword(&cfg, input.NewPassword); err != nil {
-			http.Error(w, "密码更新失败", 500)
-			return
-		}
+	// A fresh salt invalidates even an older saved session file after a rename back.
+	if input.NewPassword == "" {
+		input.NewPassword = input.CurrentPassword
+	}
+	if err := encodePassword(&cfg, input.NewPassword); err != nil {
+		http.Error(w, "密码更新失败", 500)
+		return
 	}
 	if err := a.replace(cfg); err != nil {
 		log.Printf("更新管理员失败：%v", err)
@@ -301,9 +308,14 @@ func (a *adminSite) replace(cfg authConfig) error {
 	if err != nil {
 		return err
 	}
+	old := a.current.Load()
+	old.mu.Lock()
+	defer old.mu.Unlock()
 	if err = os.Rename(f.Name(), a.path); err != nil {
 		return err
 	}
+	old.retired = true
+	p.sessionPath = a.sessionPath
 	a.current.Store(p)
 	return nil
 }

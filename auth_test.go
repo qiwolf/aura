@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestOperatorFlow(t *testing.T) {
@@ -22,7 +21,7 @@ func TestOperatorFlow(t *testing.T) {
 	origin := "http://127.0.0.1:18990"
 	callback := "https://client.invalid/callback"
 	secret := randomID()
-	p := &provider{cfg: authConfig{Subject: "unique", Username: "tester", Clients: map[string]clientConfig{"client": {Redirect: callback, Secret: secret}}}, origin: origin, issuer: origin + realm, signing: signing, sessions: map[string]time.Time{}}
+	p := &provider{cfg: authConfig{Subject: "unique", Username: "tester", Clients: map[string]clientConfig{"client": {Redirect: callback, Secret: secret}}}, origin: origin, issuer: origin + realm, signing: signing, sessions: map[string]*deviceSession{}}
 	p.initManager()
 	h := p.wrap(http.NotFoundHandler())
 	sid := p.newSession("")

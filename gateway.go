@@ -36,6 +36,8 @@ type route struct {
 	proxy           *httputil.ReverseProxy
 }
 type grant struct {
+	epoch   uint64
+	resume  string
 	target  *route
 	id, sid string
 	until   time.Time
@@ -245,6 +247,11 @@ func gatewayProxy(target *url.URL) *httputil.ReverseProxy {
 			p.SetURL(target)
 			p.Out.Host = target.Host
 			h := p.Out.Header
+			if documentRequest(p.In) {
+				h.Set("Accept-Encoding", "identity")
+				h.Del("If-None-Match")
+				h.Del("If-Modified-Since")
+			}
 			for _, k := range []string{edgeHeader, "X-Real-IP", "X-Forwarded-User", "X-Remote-User", "Remote-User", "X-Aura", "X-Aura-Signed-In", "Cookie", "Referer"} {
 				h.Del(k)
 			}
@@ -261,6 +268,7 @@ func gatewayProxy(target *url.URL) *httputil.ReverseProxy {
 		},
 		ModifyResponse: func(r *http.Response) error {
 			h := r.Header
+			injectGateGuard(r)
 			for _, k := range []string{"Access-Control-Allow-Origin", "Access-Control-Allow-Credentials", "Clear-Site-Data", "Alt-Svc", "Service-Worker-Allowed"} {
 				h.Del(k)
 			}
@@ -297,11 +305,11 @@ func (g *gateway) eligible(a App) bool {
 	return g != nil && g.Routes[a.ID] != nil && g.Routes[a.ID].LAN == a.LAN && a.WAN == ""
 }
 func (g *gateway) active(x *grant) bool {
-	if x == nil || time.Now().After(x.until) {
+	if x == nil || (!x.until.IsZero() && time.Now().After(x.until)) {
 		return false
 	}
 	p := g.site.current.Load()
-	if p == nil || !p.active(x.sid) {
+	if p == nil || x.epoch == 0 || p.grantEpoch(x.sid) != x.epoch {
 		return false
 	}
 	for _, a := range g.srv.catalog.Apps {
@@ -339,6 +347,10 @@ func (g *gateway) launch(w http.ResponseWriter, r *http.Request, id string) bool
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	x := &grant{target: g.Routes[id], id: id, sid: cookieVal(r, sessionName), until: time.Now().Add(30 * time.Second)}
+	if p := g.site.current.Load(); p != nil {
+		x.epoch = p.grantEpoch(x.sid)
+	}
+	x.resume = resumePath(r.URL.Query().Get("resume"))
 	if !g.active(x) {
 		return false
 	}
@@ -380,11 +392,12 @@ func (g *gateway) exchange(w http.ResponseWriter, r *http.Request, id string) {
 			delete(g.sessions, k)
 		}
 	}
-	x.until = time.Now().Add(sessionLifetime)
+	// Once exchanged, the parent session governs both idle and absolute expiry.
+	x.until = time.Time{}
 	token := randomID()
 	g.sessions[token] = x
 	http.SetCookie(w, &http.Cookie{Name: gateCookie, Value: token, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
-	http.Redirect(w, r, "/", 303)
+	http.Redirect(w, r, x.resume, 303)
 }
 func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	trusted := subtle.ConstantTimeCompare([]byte(r.Header.Get(edgeHeader)), []byte(g.Secret)) == 1
@@ -415,12 +428,16 @@ func (g *gateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			g.mu.Unlock()
 			g.srv.mu.RUnlock()
 			if !ok {
-				http.Error(w, "请从 Aura 重新打开应用", 401)
+				g.requirePortal(w, r, id)
 				return
 			}
 			origin := r.Header.Get("Origin")
 			if (origin != "" || r.Method != "GET" && r.Method != "HEAD" || r.Header.Get("Upgrade") != "") && origin != "https://"+t.Host || r.Header.Get("Service-Worker") != "" || r.Method == "CONNECT" || r.Header.Get("Upgrade") != "" && !strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
 				w.WriteHeader(403)
+				return
+			}
+			if r.URL.Path == "/_aura/presence" || r.URL.Path == "/_aura/guard.js" {
+				g.gateControl(w, r, x)
 				return
 			}
 			ctx, cancel := context.WithCancel(r.Context())
