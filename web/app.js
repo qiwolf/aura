@@ -420,13 +420,14 @@ function entryIcon(app) {
   const wrap=el('div',null,'entry-icon')
   const wan=!!app.wan?.trim()
   wrap.dataset.access=wan?'wan':'lan'
-  wrap.title=wan?'已配置外网地址':'仅内网'
+  let access=wan?'已配置外网地址':'仅内网'
   if(proxyEnabled(app)){
-    wrap.title=(wan?wrap.title:'仅配置内网地址')+' · 已允许 Aura 代理'
+    access=(wan?access:'仅配置内网地址')+' · 已允许 Aura 代理'
     wrap.dataset.proxy='true'
   }
   wrap.setAttribute('role','img')
-  wrap.setAttribute('aria-label',wrap.title)
+  wrap.setAttribute('aria-label',access)
+  wrap.title=app.description?.trim()||app.name
   wrap.append(symbol(app))
   return wrap
 }
@@ -439,7 +440,8 @@ function tile(app) {
   if(!app.wan && proxyEnabled(app) && mode.value!=='lan' &&
      (mode.value==='wan'||catalog.publicGateway||catalog.network!=='内网'))node.dataset.auraProxy='true'
   node.rel='noopener noreferrer'
-  node.title=[app.name,app.description,target(app)].filter(Boolean).join(' · ')
+  const icon=entryIcon(app)
+  node.title=icon.title
   node.onclick=e=>{
     if (!target(app)) {
       e.preventDefault()
@@ -451,7 +453,7 @@ function tile(app) {
   node.dataset.i=i
   const seed=app.name.codePointAt(0) || 0
   node.style.setProperty('--c','#'+(auraIcons.get(app.icon)?.[1] || shapes[app.icon]?.[0] || colors[i] || colors[seed%colors.length])+'80')
-  node.append(entryIcon(app),el('span',app.name))
+  node.append(icon,el('span',app.name))
   return node
 }
 function empty(text,action,fn) {

@@ -133,11 +133,17 @@ function mount(root){
    node.classList.add('tile')
    node.dataset.id=id
    node.setAttribute('aria-label',label(id))
-   if(edit&&byID.has(id)){
+   if(edit&&(byID.has(id)||blank(id))){
      const holder=el('div',null,'editable-app')
-     const removeButton=button('',()=>requestRemoval(id),'remove-app')
+     const removeButton=button('',null,'remove-app')
+     if(blank(id)){
+       removeButton.dataset.act='removeBlank'
+       removeButton.setAttribute('aria-label','移除此空位')
+     }else{
+       removeButton.onclick=()=>requestRemoval(id)
+       removeButton.setAttribute('aria-label',(tab===0?'移除':'删除')+label(id))
+     }
      removeButton.innerHTML=ico('close')
-     removeButton.setAttribute('aria-label',(tab===0?'移除':'删除')+label(id))
      holder.append(node,removeButton)
      slot.replaceWith(holder)
    }else slot.replaceWith(node)
@@ -425,11 +431,19 @@ function menuSort(a){
  },true)]])
 }
 function rowMenu(a,index){
- const id=lines[index].items[0]
- menu(a,['本行对齐',...[['flex-start','左对齐'],['center','居中'],['flex-end','右对齐']].map(([k,t])=>[t,()=>change(()=>locate(id).align=k,true),lines[index].align===k]),'',['行末留空',()=>change(()=>locate(id).items.push('b:'+uid++),true)],['下方新增一行',()=>newRow(index+1)],...(index?[['与上一行合并',()=>change(()=>{
- const r=locate(id),idx=desk().rows.indexOf(r)
- if(idx){desk().rows[idx-1].items.push(...r.items);r.items=[]}
- },true)]]:[])])
+ const items=[...lines[index].items],id=items[0]
+ const spaces=items.filter(blank)
+ const actions=[]
+ if(spaces.length)actions.push([spaces.length===items.length?'删除空行':'清除本行空位',()=>change(()=>spaces.forEach(remove),true)])
+ if(index&&spaces.length<items.length)actions.push(['与上一行合并',()=>change(()=>{
+   const r=locate(id),idx=desk().rows.indexOf(r)
+   if(idx){
+     const prev=desk().rows[idx-1]
+     if(prev.items.every(blank))prev.items=[]
+     prev.items.push(...r.items);r.items=[]
+   }
+ },true)])
+ menu(a,['本行对齐',...[['flex-start','左对齐'],['center','居中'],['flex-end','右对齐']].map(([k,t])=>[t,()=>change(()=>locate(id).align=k,true),lines[index].align===k]),'',['行末留空',()=>change(()=>locate(id).items.push('b:'+uid++),true)],['下方新增一行',()=>newRow(index+1)],...actions])
 }
 function newRow(idx){
  const l=lines[idx-1]
@@ -493,6 +507,11 @@ document.addEventListener('click',e=>{
  }
  const id=a.dataset.id
  switch(act){
+ case 'removeBlank':{
+  const key=a.previousElementSibling.dataset.id
+  if(edit&&key&&blank(key))change(()=>remove(key),true)
+  break
+ }
  case 'tile':if(edit&&!folders()[id])itemMenu(a,id);else open(id);break
  case 'edit': case 'folderEdit':start();break
  case 'add':openEditor({favorite:tab===0},null,saveDraftApp);break
@@ -710,7 +729,11 @@ function point(x,y){
   const li=lines[+r.dataset.row].items
   const after=x>r.getBoundingClientRect().left+r.offsetWidth/2
   const k=after?li.at(-1):li[0]
-  if(k!==p.id){op={type:'insert',key:k,after};target=r.querySelector('[data-id="'+k+'"]');cls=after?'after':'before'}
+  if(k!==p.id){
+   target=r.querySelector('[data-id="'+k+'"]')
+   if(blank(k)&&!blank(p.id)){op={type:'replace',key:k};cls='over'}
+   else{op={type:'insert',key:k,after};cls=after?'after':'before'}
+  }
  }
  if(!key||p.hover!==key){clearTimeout(p.mergeTimer);p.hover=null}
  p.op=op;highlight(target,cls)
@@ -752,6 +775,22 @@ function moveToTab(id,to){
  })
  toast((to===0?'已添加到常用':'已移至「'+labels[to]+'」')+'，点击完成保存')
 }
+// A wide saved row can span multiple visible lines. A deliberate cross-line
+// drop makes the touched lines independent, without freezing other wraps.
+function separateDropLines(id,key){
+ const source=lines.find(l=>l.items.includes(id))
+ const target=key&&lines.find(l=>l.items.includes(key))
+ if(!source||source===target)return
+ for(const line of [source,target]){
+   if(!line)continue
+   const first=line.items[0],r=locate(first)
+   if(r.items.length===line.items.length)continue
+   const start=r.items.indexOf(first),end=start+line.items.length
+   const parts=[r.items.slice(0,start),line.items,r.items.slice(end)]
+   const rows=desk().rows
+   rows.splice(rows.indexOf(r),1,...parts.filter(a=>a.length).map(a=>row([...a],r.align)))
+ }
+}
 function applyDrop(p){
  const {id,op}=p
  if(!op)return
@@ -765,6 +804,7 @@ function applyDrop(p){
    const f=folders()[folder]
    remove(id);f.items.splice(f.items.indexOf(key)+Number(after),0,id);return
   }
+  separateDropLines(type==='row'?lines[p.row].items[0]:id,key)
   if(type==='row'||type==='new'){
    const ref=lines[pos]?.items[0]
    let idx=ref?rows.indexOf(locate(ref)):rows.length
