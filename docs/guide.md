@@ -6,6 +6,16 @@
 
 ![带图标夹的 Aura 首页](screenshots/desktop.jpg)
 
+## Web 版本与升级
+
+<!-- web-release -->
+**[Web v0.7.5](https://github.com/qiwolf/aura/releases/tag/v0.7.5)** · 固定版本镜像 `ghcr.io/qiwolf/aura:0.7.5`
+
+登录后点右上角头像，选择「下载 Android 客户端」。每次打开都会检查最新版，优先提供国内下载，并列出同版 GitHub 备用链接。国内清单不可用时会自动查询 GitHub。
+
+升级前备份数据。容器用户需拉取新镜像并挂载原数据卷重建容器。服务重启后刷新页面，设置过 PIN 的浏览器需重新解锁。
+<!-- /web-release -->
+
 ## 第一次打开
 
 已部署的用户直接打开管理员提供的网址。自己部署时，可以按[二进制运行说明](../README.md#二进制运行)启动，或用 Docker 在本机试用。

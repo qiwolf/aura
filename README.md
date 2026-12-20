@@ -90,9 +90,15 @@ chmod +x aura-linux-amd64
 
 升级时保留数据目录。默认认证文件在数据目录的 auth 子目录，包含 admin.json 和 key.pem，请限制访问并安全备份。使用旧版 `-auth` 的实例可继续使用原文件，服务账号需要对所在目录有写入及重命名权限。Linux/macOS 下配置与私钥权限设为 0600，Windows 用 ACL 限制到服务账号。JSON 导出不含认证信息、图标文件或站点账号密码。
 
-## 升级到 v0.7.5
+## Web 版本与升级
 
-登录后点右上角人像 →「下载 Android 客户端」。每次打开时自动检查最新版，优先提供国内下载，并列出同一版本的 GitHub 备用链接。若国内清单不可用，浏览器会自动查询 GitHub。详见[从网页下载](docs/guide.md#从网页下载)。
+<!-- web-release -->
+**[Web v0.7.5](https://github.com/qiwolf/aura/releases/tag/v0.7.5)** · 固定版本镜像 `ghcr.io/qiwolf/aura:0.7.5`
+
+登录后点右上角头像，选择「下载 Android 客户端」。每次打开都会检查最新版，优先提供国内下载，并列出同版 GitHub 备用链接。国内清单不可用时会自动查询 GitHub。
+
+升级前备份数据。容器用户需拉取新镜像并挂载原数据卷重建容器。服务重启后刷新页面，设置过 PIN 的浏览器需重新解锁。
+<!-- /web-release -->
 
 从 v0.7.0 至 v0.7.4 升级时，保留原数据目录即可沿用有效登录。设置过 PIN 的浏览器在服务重启后需解锁。
 
@@ -178,6 +184,8 @@ HTTPS 入口需要在代理侧校验公网 Host 和 Origin，再按后端配置�
 ## 构建与发布
 
 Go 1.24 或更高版本，在仓库根目录运行 `go test ./...` 和 `go build -o aura .`。推送 main 或提交 PR 运行测试、跨平台编译及容器启动检查。推送形如 v0.1.0 的版本标签后，Actions 发布二进制、扩展和 SHA256SUMS，并向 GHCR 推送 linux/amd64 与 linux/arm64 镜像。Dockerfile 直接使用 CI 生成的 dist/aura-linux-架构 文件。
+
+发布前在 [Web 发布摘要](docs/web-release.md) 第一行填写 `# vX.Y.Z`，正文写明本次功能变化和升级注意事项。涉及操作变化时同时修改对应教程章节。运行 `python3 tools/web_release.py vX.Y.Z` 可提前同步两份文档并随标签提交。正式发布时 Actions 校验摘要与标签，自动将同一份摘要、版本链接和固定镜像标签写入 main 的 README 和使用教程。
 ### Aura 常用图标来源
 
 - [selfh.st Icons](https://github.com/selfhst/icons/tree/16e26c975c6c7f7ef8ac225272d755de9cac0238/png) 的 fnos、jumpserver、searxng、emby 和 alist 浅色 PNG，作者 selfh.st，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名使用。文件以 aura- 前缀保存，原始像素未改动，网页以 CSS 遮罩渲染渐变。
