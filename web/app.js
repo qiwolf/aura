@@ -482,6 +482,20 @@ function changePage(next, renderPage=draw) {
   stopPageMotion=clear
   incoming.finished.then(clear,clear)
 }
+let pageApps=[]
+function paintApps(root,at){
+  const list=pageApps
+  const icons=list.slice(at*capacity,(at+1)*capacity).map(tile)
+  const cols=Number(tiles.style.getPropertyValue('--cols'))
+  if(cols>2&&icons.length>cols&&icons.length%cols===1){
+    // Center two balanced final rows without changing the page boundaries.
+    const start=icons.length-cols-1, take=Math.ceil((cols+1)/2)
+    const margin=(cols-take)*50/cols+'%'
+    icons[start].style.marginInlineStart=margin
+    icons[start+take-1].style.marginInlineEnd=margin
+  }
+  root.replaceChildren(...icons)
+}
 function draw(resize=false) {
   stopPageMotion?.()
   tiles.classList.remove('page-static')
@@ -496,16 +510,8 @@ function draw(resize=false) {
   pages=Math.ceil(list.length/capacity)
   page=Math.min(page,Math.max(0,pages-1))
   align()
-  const icons=list.slice(page*capacity,(page+1)*capacity).map(tile)
-  const cols=Number(tiles.style.getPropertyValue('--cols'))
-  if(cols>2&&icons.length>cols&&icons.length%cols===1){
-    // Center two balanced final rows without changing the page boundaries.
-    const start=icons.length-cols-1, take=Math.ceil((cols+1)/2)
-    const margin=(cols-take)*50/cols+'%'
-    icons[start].style.marginInlineStart=margin
-    icons[start+take-1].style.marginInlineEnd=margin
-  }
-  tiles.replaceChildren(...icons)
+  pageApps=list
+  paintApps(tiles,page)
   if (!list.length) tiles.append(q ? empty('没有匹配的应用','清空搜索',()=>switchTo(tab)) :
     catalog.apps.length ? empty('还没有常用应用','选择应用',manage) : empty('目录为空','添加应用',()=>edit()))
   footer.replaceChildren()
@@ -1010,15 +1016,124 @@ document.onkeydown=e=>{
     changePage(page+(e.key==='ArrowLeft'?-1:1))
   }
 }
-let touch
-tiles.ontouchstart=e=>touch=e.touches[0]
-tiles.ontouchend=e=>{
-  if(!touch||pages<2)return
-  const t=e.changedTouches[0],dx=t.clientX-touch.clientX
-  if(Math.abs(dx)>Math.max(50,Math.abs(t.clientY-touch.clientY)*1.5)){
-    changePage(page-Math.sign(dx))
+// Keep just the current grid and one adjacent page alive during a swipe.
+// Page content is prepared once per direction, never on every touchmove.
+function bindSwipe(grid,enabled,paint,updatePager){
+  let gesture
+  function reset(){
+    const g=gesture
+    gesture=null
+    if(!g?.active)return
+    cancelAnimationFrame(g.frame)
+    g.neighbor?.remove()
+    grid.style.transform=''
+    grid.style.willChange=''
+    grid.style.transition=''
+    document.documentElement.classList.remove('paging')
+    if(stopPageMotion===reset)stopPageMotion=null
+    clearTimeout(g.timer)
   }
+  function move(g){
+    const dir=-Math.sign(g.dx)
+    if(dir!==g.dir){
+      g.neighbor?.remove()
+      g.neighbor=null
+      g.dir=dir
+      const to=page+dir
+      if(dir&&to>=0&&to<pages){
+        const layer=grid.cloneNode(false)
+        layer.removeAttribute('id')
+        layer.inert=true
+        layer.classList.add('page-out','page-static')
+        layer.setAttribute('aria-hidden','true')
+        Object.assign(layer.style,{left:g.rect.left+'px',top:g.rect.top+'px',width:g.rect.width+'px'})
+        document.body.append(layer)
+        paint(layer,to)
+        g.neighbor=layer
+      }
+    }
+    const dx=g.neighbor?g.dx:g.dx*.18
+    grid.style.transform='translate3d('+dx+'px,0,0)'
+    if(g.neighbor)g.neighbor.style.transform='translate3d('+(dx+dir*g.width)+'px,0,0)'
+  }
+  grid.addEventListener('touchstart',e=>{
+    reset()
+    if(pages<2||!enabled()||e.touches.length!==1)return
+    stopPageMotion?.()
+    const t=e.touches[0]
+    gesture={x:t.clientX,y:t.clientY,dx:0,time:e.timeStamp,v:0}
+  },{passive:true})
+  grid.addEventListener('touchmove',e=>{
+    const g=gesture
+    if(!g||g.settling)return
+    if(!enabled()||e.touches.length!==1)return reset()
+    const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y
+    if(!g.active){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<12)return
+      if(Math.abs(dx)<Math.abs(dy)*1.25)return reset()
+      g.active=true
+      g.width=innerWidth
+      g.rect=grid.getBoundingClientRect()
+      g.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+      stopPageMotion=reset
+      document.documentElement.classList.add('paging')
+      if(!g.reduced)grid.style.willChange='transform'
+    }
+    if(e.cancelable)e.preventDefault()
+    g.v=(dx-g.dx)/Math.max(8,e.timeStamp-g.time)
+    g.time=e.timeStamp
+    g.dx=dx
+    if(!g.reduced&&!g.frame)g.frame=requestAnimationFrame(()=>{g.frame=0;move(g)})
+  },{passive:false})
+  grid.addEventListener('touchend',e=>{
+    const g=gesture
+    if(!g?.active||!enabled())return reset()
+    if(e.cancelable)e.preventDefault()
+    cancelAnimationFrame(g.frame)
+    const d=Math.abs(g.dx)
+    const flick=d>=32&&e.timeStamp-g.time<100&&g.v*Math.sign(g.dx)>.45
+    const commit=d>=Math.min(105,g.width*.22)||flick
+    if(g.reduced){
+      const next=page-Math.sign(g.dx)
+      reset()
+      if(commit&&next>=0&&next<pages){page=next;paint(grid,page);updatePager()}
+      return
+    }
+    move(g)
+    g.settling=true
+    const incoming=g.neighbor
+    const accept=commit&&incoming
+    // Commit at release so a quick second swipe starts on the correct page.
+    if(accept){
+      page+=g.dir
+      grid.classList.add('page-static')
+      const previous=Array.from(grid.children)
+      grid.replaceChildren(...incoming.children)
+      incoming.replaceChildren(...previous)
+      grid.style.minHeight=incoming.style.minHeight
+      const start=grid.style.transform
+      grid.style.transform=incoming.style.transform
+      incoming.style.transform=start
+      updatePager()
+    }
+    // Flush the final finger position once, then let the compositor settle both layers.
+    grid.getBoundingClientRect()
+    const duration=accept?220:160
+    const transition='transform '+duration+'ms cubic-bezier(.2,.75,.26,1)'
+    grid.style.transition=transition
+    grid.style.transform='translate3d(0,0,0)'
+    if(incoming){
+      incoming.style.transition=transition
+      incoming.style.transform='translate3d('+((accept?-1:1)*g.dir*g.width)+'px,0,0)'
+    }
+    g.timer=setTimeout(reset,duration+16)
+  },{passive:false})
+  grid.addEventListener('touchcancel',reset,{passive:true})
+  window.addEventListener('blur',reset)
 }
+bindSwipe(tiles,()=>!tiles.hidden,paintApps,()=>{
+  Array.from(footer.children).forEach((dot,i)=>dot.classList.toggle('active',i===page))
+})
 const desktop=createDesktop(tile,edit)
 clock()
 setInterval(clock,15000)

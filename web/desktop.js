@@ -32,7 +32,7 @@ document.addEventListener('dragstart',e=>{
 })
 const toast=notify
 const row=(items,align='center')=>({items,align})
-let data=[],apps=[],byID=new Map(),all=[],edit=false,historyList=[],folder='',fp=0,lines=[],screenLines=[],cols=5,limit=3,drag=null,menuActions=[],uid=Date.now()
+let data=[],apps=[],byID=new Map(),all=[],edit=false,historyList=[],folder='',fp=0,lines=[],cols=5,limit=3,drag=null,menuActions=[],uid=Date.now()
 const desk=()=>data[tab],folders=()=>desk().folders,blank=id=>id.startsWith('b:')
 const label=id=>byID.get(id)?.name||folders()[id]?.name||'空位'
 const topIds=()=>desk().rows.flatMap(r=>r.items)
@@ -193,7 +193,7 @@ function layout(reveal){
    const index=lines.findIndex(line=>line.items.includes(reveal))
    if(index>=0)page=Math.floor(index/limit)
  }
- screenLines=lines.slice(page*limit,(page+1)*limit)
+
 }
 function pager(n,p,prefix){
  if(n<2)return ''
@@ -208,23 +208,27 @@ function flip(old){
   if(a.width&&b.width)animate(t,[{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px)'},{transform:'none'}],380)
  }
 }
+function paintRows(root,indexPage){
+ const screenLines=lines.slice(indexPage*limit,(indexPage+1)*limit)
+ const split=idx=>'<div class="between" data-break="'+idx+'">'+(edit?btn('split',ico('plus'),'new','aria-label="在此插入新行"'):'')+'</div>'
+ root.innerHTML=screenLines.map((r,k)=>{
+ const index=k+indexPage*limit
+ return (k?split(index):'')+'<div class="desk-row" data-row="'+index+'" style="--align:'+r.align+'">'+(edit?btn('grip',ico('move'),'handle grip','aria-label="拖动整行"'):'')+r.items.map(id=>'<div class="slot">'+tile(id)+'</div>').join('')+(edit?btn('opts',ico('more'),'handle opts','aria-label="行设置"'):'')+'</div>'
+ }).join('')+(edit&&screenLines.length?split(indexPage*limit+screenLines.length):'')+(lines.length?'':'<div class="hint">'+'当前页面为空'+'</div>')
+ mount(root)
+ root.style.minHeight=''
+ if(pages>1&&screenLines.length<limit){
+   const height=root.querySelector('.desk-row').getBoundingClientRect().height
+   const gap=parseFloat(document.body.style.getPropertyValue('--gap'))
+   root.style.minHeight=(limit*(height+gap)-(edit?0:gap))+'px'
+ }
+}
 function render(motion=false,reveal){
  stopPageMotion?.()
  const old=motion?positions():null
  document.body.classList.toggle('organizing',edit)
  head();layout(reveal)
- const split=idx=>'<div class="between" data-break="'+idx+'">'+(edit?btn('split',ico('plus'),'new','aria-label="在此插入新行"'):'')+'</div>'
- board.innerHTML=screenLines.map((r,k)=>{
- const index=k+page*limit
- return (k?split(index):'')+'<div class="desk-row" data-row="'+index+'" style="--align:'+r.align+'">'+(edit?btn('grip',ico('move'),'handle grip','aria-label="拖动整行"'):'')+r.items.map(id=>'<div class="slot">'+tile(id)+'</div>').join('')+(edit?btn('opts',ico('more'),'handle opts','aria-label="行设置"'):'')+'</div>'
- }).join('')+(edit&&screenLines.length?split(page*limit+screenLines.length):'')+(lines.length?'':'<div class="hint">'+'当前页面为空'+'</div>')
- mount(board)
- board.style.minHeight=''
- if(pages>1&&screenLines.length<limit){
-   const height=board.querySelector('.desk-row').getBoundingClientRect().height
-   const gap=parseFloat(document.body.style.getPropertyValue('--gap'))
-   board.style.minHeight=(limit*(height+gap)-(edit?0:gap))+'px'
- }
+ paintRows(board,page)
  bottom.innerHTML=pager(pages,page,'pg')+(edit?'<div class="desk-tip">'+(pages>1?'拖到屏幕两侧或页码翻页 · ':'拖到边缘排序 · ')+'停在图标中心合并 · 点击图标换行或留空</div>':'')
  if(folder&&folders()[folder])showFolder(false);else{folder='';pop.replaceChildren()}
  if(old)flip(old)
@@ -591,7 +595,7 @@ document.addEventListener('pointerdown',e=>{
  if(!edit||p.finger)p.timer=setTimeout(()=>activate(p),p.finger?380:500)
 })
 // Capture on a persistent element: both the tile and the pager are rebuilt
-// when turning a page. Keep one turn per visit to the edge.
+// when turning a page. Repeat at screen edges, but keep explicit page targets single-shot.
 function pageDrop(p,to){
  if(to<0||to>=pages||to===page)return
  clearTimeout(p.mergeTimer)
@@ -611,13 +615,23 @@ function pageDrop(p,to){
  }
  highlight(first,'before')
 }
+function scheduleEdge(p,side){
+ const to=page+(side==='next'?1:-1)
+ if(to<0||to>=pages)return
+ p.cues.dataset.active=side
+ p.edgeTimer=setTimeout(()=>{
+  if(drag!==p||p.edge!==side)return
+  pageDrop(p,to)
+  updateCues(p)
+  scheduleEdge(p,side)
+ },720)
+}
 function dragPager(p,x,y,hit){
  if(folder||pages<2)return false
  const button=hit?.closest('#layoutBottom [data-act^="pg"]')
- const act=button?.dataset.act
- const zone=p.zone
- const side=x<=zone?'prev':x>=innerWidth-zone?'next':''
- const key=act||(!hit?.closest('nav,.tile')&&side?'pg'+side:'')
+ const side=x<=p.zone?'prev':x>=innerWidth-p.zone?'next':''
+ // The outer strip must remain usable even when a tile fills the last column.
+ const key=button?.dataset.act||(!hit?.closest('nav')&&(!hit?.closest('.tile')||Math.min(x,innerWidth-x)<18)?side:'')
  if(key!==p.edge){
   clearTimeout(p.edgeTimer)
   p.edge=key
@@ -625,16 +639,18 @@ function dragPager(p,x,y,hit){
   p.cues?.removeAttribute('data-active')
   bottom.querySelector('.drag-target')?.classList.remove('drag-target')
   if(key){
-   const to=key==='pgprev'?page-1:key==='pgnext'?page+1:Number(key.slice(2))
+   const to=key==='prev'||key==='pgprev'?page-1:key==='next'||key==='pgnext'?page+1:Number(key.slice(2))
    if(to>=0&&to<pages&&to!==page){
     p.destination=to
     if(button)button.classList.add('drag-target')
     else p.cues.dataset.active=side
     p.edgeTimer=setTimeout(()=>{
-     if(drag!==p)return
+     if(drag!==p||p.edge!==key)return
      p.destination=null
      pageDrop(p,to)
      updateCues(p)
+     // No pending destination during repeats: release drops on the visible page.
+     if(!button)scheduleEdge(p,side)
     },480)
    }
   }
@@ -843,11 +859,14 @@ for(const root of [tiles,board,pop])root.addEventListener('touchstart',e=>{
  target.addEventListener('touchcancel',cleanup)
 },{capture:true,passive:false})
 let touch
-document.addEventListener('touchstart',e=>{touch=e.target.closest('#layoutBoard,.inside')?e.touches[0]:null},{passive:true})
+document.addEventListener('touchstart',e=>{touch=e.target.closest('.inside')?e.touches[0]:null},{passive:true})
 document.addEventListener('touchend',e=>{
  if(edit||!touch)return
  const t=e.changedTouches[0],x=t.clientX-touch.clientX
  if(Math.abs(x)>50&&Math.abs(x)>Math.abs(t.clientY-touch.clientY)*1.5)turn(x<0?1:-1)
 },{passive:true})
-return {load,draw:drawLayout,active:()=>edit||!!folder}
+bindSwipe(board,()=>!edit&&!folder,paintRows,()=>{
+   bottom.innerHTML=pager(pages,page,'pg')
+ })
+ return {load,draw:drawLayout,active:()=>edit||!!folder}
 }
