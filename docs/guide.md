@@ -22,9 +22,11 @@ docker logs aura
 
 ## Android 客户端
 
-**[国内下载 RC9](https://aura.qlf.net.cn/android/Aura-0.1.0-rc9.apk)** · [GitHub 备用下载](https://github.com/qiwolf/aura/releases/tag/android-v0.1.0-rc9) · [SHA-256 校验文件](https://aura.qlf.net.cn/android/Aura-0.1.0-rc9.apk.sha256)
+**[国内下载 RC10](https://aura.qlf.net.cn/android/Aura-0.1.0-rc10.apk)** · [GitHub 备用下载](https://github.com/qiwolf/aura/releases/tag/android-v0.1.0-rc10) · [SHA-256 校验文件](https://aura.qlf.net.cn/android/Aura-0.1.0-rc10.apk.sha256)
 
-Aura Android 0.1.0-rc9 为预发布版，支持 Android 9 及以上。安装后需要连接自己的 Aura 服务器并登录。
+Aura Android 0.1.0-rc10 为预发布版，支持 Android 9 及以上。安装后需要连接自己的 Aura 服务器并登录。
+
+在客户端首页点选分组，名称会移到分组栏中间。继续点左右相邻的名称即可切换应用列表。横滑后，点当前分组可让它回到中间。需要重新获取目录时，点右上角刷新按钮或下拉刷新。
 
 ### 从网页下载
 
@@ -38,11 +40,11 @@ Aura Android 0.1.0-rc9 为预发布版，支持 Android 9 及以上。安装后�
 | --- | --- |
 | 首次安装或 RC3 及更早版本 | 在手机浏览器打开国内下载链接，下载后打开 APK。 |
 | RC4 至 RC6 | 应用内只检查 GitHub。连接困难时直接用国内 APK 覆盖安装。 |
-| RC7 或 RC8 | 打开「我的 Aura → 检查更新 → 下载并安装」，可直接升级至 RC9。 |
+| RC7 至 RC9 | 打开「我的 Aura → 检查更新 → 下载并安装」，可直接升级至 RC10。 |
 
 升级时保留原应用，无需卸载。若 Android 提示授权，请允许当前安装来源，返回后再点一次安装。若提示签名不一致，请取消安装并核对来源。
 
-从 RC7 起，应用内检查版本和下载 APK 都优先使用国内节点，失败时自动尝试 GitHub。RC9 会显示下载来源和百分比。GitHub 网络超时后，客户端再试一次国内节点。同一次下载中，若服务器支持分段请求，切换节点时会接续已下载的部分。全部尝试失败后保留版本信息，点「重试下载」从头下载。
+从 RC7 起，应用内检查版本和下载 APK 都优先使用国内节点，失败时自动尝试 GitHub。RC10 会显示下载来源和百分比。GitHub 网络超时后，客户端再试一次国内节点。同一次下载中，若服务器支持分段请求，切换节点时会接续已下载的部分。全部尝试失败后保留版本信息，点「重试下载」从头下载。
 
 客户端会检查文件大小、SHA-256、包名、版本和签名，最后由你在系统安装界面确认。手机和服务端的版本独立更新。
 
