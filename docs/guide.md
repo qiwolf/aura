@@ -12,7 +12,7 @@
 
 ```sh
 docker run -d --name aura --restart unless-stopped \
-  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.7.2
+  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:latest
 docker logs aura
 ```
 
@@ -34,9 +34,9 @@ docker logs aura
 
 ### 从网页下载
 
-使用 Web v0.7.2 或更高版本时，登录后点右上角人像 →「下载 Android 客户端」。打开这个面板时，浏览器才会向 GitHub 查询版本。核对版本号、系统要求和文件大小后点「下载 APK」。可展开「查看 SHA-256」核对文件。
+登录后点右上角人像 →「下载 Android 客户端」。每次打开或点「重新检查」，Aura 服务端都会读取国内版本清单，页面按 Android 版本号选择最新可用的 APK，包含预发布版。点「国内下载 APK」开始下载。如果下载不畅，点「GitHub 备用下载」获取同一版本。
 
-网页按 Android 版本号选择最新可用的公开 APK，包含预发布版。若查询失败，点「重新检查」或「查看 Android 发布记录」。无法访问 GitHub 时，可使用本节上方的国内下载链接。
+国内清单不可用时，浏览器会自动查询 GitHub。两个来源都无法使用时，可稍后重试或查看发布记录。展开「查看 SHA-256」可核对文件。旧版网页如果只显示 GitHub 下载，请使用本节顶部的国内链接。
 
 ### 安装与更新
 

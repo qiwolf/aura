@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
@@ -302,12 +303,50 @@ func (s *server) downloadExtension(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "aura-extension.zip", time.Time{}, bytes.NewReader(data))
 }
 
+// Fetch the public manifest on demand so private portals need no cross-origin
+// access. Never forward portal headers, cookies, or user-supplied destinations.
+func androidReleases(w http.ResponseWriter, r *http.Request) {
+	if w.Header().Get("X-Aura-Signed-In") != "1" {
+		http.NotFound(w, r)
+		return
+	}
+	const feed = "https://aura.qlf.net.cn/android/releases.json"
+	client := http.Client{
+		Timeout:       4 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, feed, nil)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		w.WriteHeader(http.StatusBadGateway)
+		return
+	}
+	defer res.Body.Close()
+	const limit = 1 << 20
+	if res.StatusCode != http.StatusOK || res.ContentLength > limit {
+		w.WriteHeader(http.StatusBadGateway)
+		return
+	}
+	data, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
+	if err != nil || len(data) > limit || !json.Valid(data) {
+		w.WriteHeader(http.StatusBadGateway)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(data)
+}
+
 func (s *server) handler() http.Handler {
 	mux := http.NewServeMux()
 	// The authentication wrapper intercepts this path unless -no-auth was explicit.
 	mux.HandleFunc("GET /api/security", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	})
+	mux.HandleFunc("GET /api/android-releases", androidReleases)
 	mux.HandleFunc("GET /api/catalog", s.catalogAPI)
 	mux.HandleFunc("PUT /api/catalog", s.catalogAPI)
 	mux.HandleFunc("GET /aura-extension.zip", s.downloadExtension)

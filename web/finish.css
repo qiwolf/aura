@@ -293,6 +293,7 @@ dialog .proxy-hint{margin-top:-9px;color:#cec8e2;line-height:1.5}
 .client-download code{display:block;overflow-wrap:anywhere;user-select:all;margin-top:8px}
 .client-download summary{cursor:pointer}
 .client-link:not([hidden]){display:flex;justify-content:center;align-items:center;min-height:46px;text-decoration:none;border-radius:14px;background:#e4dfff;color:#191531;font-weight:600}
+.client-link.client-backup:not([hidden]){background:transparent;border:1px solid #ffffff52;color:inherit}
 
 .group-picker{position:relative}
 .group-picker label::after{content:"";position:absolute;right:16px;bottom:20px;width:7px;height:7px;border:solid #eeeaff;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}

@@ -42,6 +42,7 @@ func TestDirectory(t *testing.T) {
 	do("GET", "/go/p2", "192.0.2.1:22", nil, 404)
 	do("GET", "/go/p2?mode=wan", "10.2.0.5:22", nil, 404)
 	do("GET", "/private/catalog.json", "", nil, 404)
+	do("GET", "/api/android-releases", "", nil, 404)
 	do("PUT", "/api/catalog", "", nil, 403)
 	var view View
 	if err := json.Unmarshal(do("GET", "/api/catalog", "", nil, 200), &view); err != nil {

@@ -199,50 +199,77 @@ const artwork = new Map([
     </g>`]
 ])
 // Fetch only on demand. Never pass portal cookies or the private portal URL to GitHub.
+const domesticFeed='/api/android-releases'
+const domesticRoot='https://aura.qlf.net.cn/android/'
 const clientFeed='https://api.github.com/repos/qiwolf/aura/releases?per_page=100'
 const clientReleases='https://github.com/qiwolf/aura/releases'
 function clientVersion(releases){
   let best
   for(const release of releases){
-    const tag=release.tag_name||''
+    const tag=release?.tag_name||''
     const name=/^android-v([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)$/.exec(tag)?.[1]
     const meta=/^<!-- aura-android versionCode=(\d+) minSdk=(\d+) -->\s*$/m.exec(release.body||'')
-    if(release.draft||!name||!meta||!(+meta[1]>(best?.code||0)))continue
+    if(!name||release.draft||!meta||!Array.isArray(release.assets)||+meta[1]>2100000000||+meta[2]<1||!(+meta[1]>(best?.code||0)))continue
     const file='Aura-'+name+'.apk'
     const url=clientReleases+'/download/'+tag+'/'+file
-    const asset=release.assets?.find(a=>a.name===file&&a.browser_download_url===url)
+    const asset=release.assets?.find(a=>a?.name===file&&a.browser_download_url===url)
     if(!asset||!/^sha256:[0-9a-f]{64}$/.test(asset.digest)||!(asset.size>0&&asset.size<=268435456))continue
-    best={name,code:+meta[1],sdk:+meta[2],url,hash:asset.digest.slice(7),size:asset.size}
+    best={name,code:+meta[1],sdk:+meta[2],url,domestic:domesticRoot+file,hash:asset.digest.slice(7),size:asset.size}
   }
   return best
 }
+async function readClientVersion(domestic){
+  const abort=new AbortController()
+  const timeout=setTimeout(()=>abort.abort(),domestic?5000:7000)
+  try{
+    const res=await fetch(domestic?domesticFeed:clientFeed,{
+      credentials:domestic?'same-origin':'omit',referrerPolicy:'no-referrer',
+      redirect:'error',cache:'no-store',signal:abort.signal
+    })
+    if(domestic&&res.status===401){security.signIn();return}
+    if(domestic&&res.status===423){security.check(true);return}
+    if(!res.ok)throw Error()
+    const version=clientVersion(await res.json())
+    if(!version)throw Error()
+    return version
+  }finally{clearTimeout(timeout)}
+}
 async function clientDownload(){
   const box=el('section',null,'client-download')
-  const info=el('div','正在从 GitHub 查询版本…','client-info')
+  const info=el('div','正在查询国内下载节点…','client-info')
   info.setAttribute('role','status')
-  const hint=el('p','在 Android 手机上下载 APK，打开后按系统提示安装。升级时保留原应用，直接覆盖安装。')
-  const link=el('a','下载 APK','client-link')
-  link.target='_blank'
-  link.rel='noopener noreferrer'
-  link.hidden=true
+  const hint=el('p','在 Android 手机上打开 APK，按系统提示安装。升级时可直接覆盖安装，无需卸载。')
+  const link=el('a','国内下载 APK','client-link')
+  const backup=el('a','GitHub 备用下载','client-link client-backup')
+  for(const a of [link,backup]){
+    a.target='_blank'
+    a.rel='noopener noreferrer'
+    a.hidden=true
+  }
   const details=el('details')
   details.hidden=true
   const digest=el('code')
   details.append(el('summary','查看 SHA-256'),digest)
   const check=button('重新检查',clientDownload)
   check.disabled=true
-  box.append(info,hint,link,details,row(button('返回',adminSettings),check))
+  box.append(info,hint,link,backup,details,row(button('返回',adminSettings),check))
   show('Android 客户端',box)
-  const abort=new AbortController()
-  const timeout=setTimeout(()=>abort.abort(),7000)
   try{
-    const res=await fetch(clientFeed,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:abort.signal})
-    if(!res.ok)throw Error()
-    const version=clientVersion(await res.json())
-    if(!version)throw Error()
+    let version
+    try{
+      version=await readClientVersion(true)
+      if(!version)return
+      link.href=version.domestic
+      backup.href=version.url
+      backup.hidden=false
+    }catch{
+      info.textContent='国内节点暂不可用，正在查询 GitHub…'
+      version=await readClientVersion(false)
+      link.textContent='GitHub 下载 APK'
+      link.href=version.url
+    }
     const os=version.sdk===28?'Android 9+':'Android API '+version.sdk+'+'
-    info.replaceChildren(el('strong','Aura '+version.name),el('small',os+' · '+(version.size/1048576).toFixed(1)+' MB · GitHub'))
-    link.href=version.url
+    info.replaceChildren(el('strong','Aura '+version.name),el('small',os+' · '+(version.size/1048576).toFixed(1)+' MB'))
     digest.textContent=version.hash
     details.hidden=false
   }catch{
@@ -250,9 +277,8 @@ async function clientDownload(){
     link.textContent='查看 Android 发布记录'
     link.href=clientReleases+'?q=android-v'
   }finally{
-    clearTimeout(timeout)
     check.disabled=false
-    link.hidden=false
+    link.hidden=!link.hasAttribute('href')
   }
 }
 
