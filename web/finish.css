@@ -284,3 +284,12 @@ dialog .proxy-hint{margin-top:-9px;color:#cec8e2;line-height:1.5}
  .group-list .group-grip{grid-row:1/3;height:100%}
  .group-list button{padding:0;white-space:nowrap}
 }
+
+.row>.client-entry{margin-top:10px;color:#e2dbff}
+.client-download{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.client-info{display:grid;gap:6px;padding:16px;border-radius:18px;background:linear-gradient(110deg,#9381ee29,#ffffff08);line-height:1.5}
+.client-info strong{font-size:18px;overflow-wrap:anywhere}
+.client-info small,.client-download p,.client-download details{color:#d1cce7;font-size:14px;line-height:1.6;margin:0}
+.client-download code{display:block;overflow-wrap:anywhere;user-select:all;margin-top:8px}
+.client-download summary{cursor:pointer}
+.client-link:not([hidden]){display:flex;justify-content:center;align-items:center;min-height:46px;text-decoration:none;border-radius:14px;background:#e4dfff;color:#191531;font-weight:600}

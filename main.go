@@ -410,7 +410,7 @@ func (s *server) handler() http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "same-origin")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://api.github.com/repos/qiwolf/aura/releases; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
 		if r.Host != s.host || r.Method != "GET" && r.Method != "HEAD" && (r.Header.Get("X-Aura") != "1" || r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "http://"+s.host) {
 			http.Error(w, "请求来源无效", 403)
 			return

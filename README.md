@@ -85,11 +85,11 @@ chmod +x aura-linux-amd64
 
 升级时保留数据目录。默认认证文件在数据目录的 auth 子目录，包含 admin.json 和 key.pem，请限制访问并安全备份。使用旧版 `-auth` 的实例可继续使用原文件，服务账号需要对所在目录有写入及重命名权限。Linux/macOS 下配置与私钥权限设为 0600，Windows 用 ACL 限制到服务账号。JSON 导出不含认证信息、图标文件或站点账号密码。
 
-## 升级到 v0.7.1
+## 升级到 v0.7.2
 
-本版改进了手机和平板的[滑动翻页](docs/guide.md#用手指移动图标)和[跨页拖动](docs/guide.md#跨页移动图标)。应用、图标、分组及布局都会保留。
+本版在登录后的「账号管理」中新增[下载 Android 客户端](docs/guide.md#android-客户端)入口。点开后可查看版本、系统要求、包大小和 SHA-256，再从 GitHub 下载。应用、图标、分组及布局都会保留。
 
-- 从 v0.7.0 升级时，保留原数据目录即可沿用有效登录。设置过 PIN 的浏览器在服务重启后需解锁。
+- 从 v0.7.0 或 v0.7.1 升级时，保留原数据目录即可沿用有效登录。设置过 PIN 的浏览器在服务重启后需解锁。
 - 从 v0.6.x 或更早版本升级时，各设备需重新登录一次。登录后可在「账号管理 → 登录与安全」为当前浏览器设置 PIN，详见[锁屏与设备管理](docs/guide.md#锁屏与设备管理)。
 
 先备份数据目录（排除 `sessions.json`）、认证文件和网关配置。回退时使用旧程序与配套备份，不恢复会话文件。二进制部署替换程序后沿用原启动参数；容器部署使用新镜像重建容器并挂载原持久卷。服务重启后刷新已打开的页面。原有固定路由仍可用，升级不会自动开启代理。需要在网页直接授权新目标时，按[自动分配指南](docs/gateway.md#自动分配推荐)设置域名和目标网段。
@@ -129,12 +129,12 @@ chmod +x aura-linux-amd64
 
 ## 容器
 
-[Aura 容器镜像](https://github.com/users/qiwolf/packages/container/package/aura) 可免登录拉取。使用 `0.7.1` 固定版本，或用 `latest` 获取最新发行版。示例只发布本机端口，使用持久卷。镜像以 UID/GID 65532 运行，绑定宿主机目录时需给该账号写权限。
+[Aura 容器镜像](https://github.com/users/qiwolf/packages/container/package/aura) 可免登录拉取。使用 `0.7.2` 固定版本，或用 `latest` 获取最新发行版。示例只发布本机端口，使用持久卷。镜像以 UID/GID 65532 运行，绑定宿主机目录时需给该账号写权限。
 
 ```sh
-docker pull ghcr.io/qiwolf/aura:0.7.1
+docker pull ghcr.io/qiwolf/aura:0.7.2
 docker run -d --name aura --restart unless-stopped \
-  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.7.1
+  -p 127.0.0.1:18767:18767 -v aura-data:/data ghcr.io/qiwolf/aura:0.7.2
 ```
 
 容器内默认监听 0.0.0.0:18767，接受的 Host 为 127.0.0.1:18767。覆盖启动命令时请完整传入 `-listen 0.0.0.0 -port 18767 -host 主机名:端口 -data /data` 及所需认证选项，并挂载认证目录。网桥和代理可能改变服务看到的客户端 IP。

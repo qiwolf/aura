@@ -185,6 +185,64 @@ const artwork = new Map([
     <path d="M17 11.5a12.5 12.5 0 0 1 12.5 12.5" stroke="#d6c3ff"/>
     </g>`]
 ])
+// Fetch only on demand. Never pass portal cookies or the private portal URL to GitHub.
+const clientFeed='https://api.github.com/repos/qiwolf/aura/releases?per_page=100'
+const clientReleases='https://github.com/qiwolf/aura/releases'
+function clientVersion(releases){
+  let best
+  for(const release of releases){
+    const tag=release.tag_name||''
+    const name=/^android-v([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)$/.exec(tag)?.[1]
+    const meta=/^<!-- aura-android versionCode=(\d+) minSdk=(\d+) -->\s*$/m.exec(release.body||'')
+    if(release.draft||!name||!meta||!(+meta[1]>(best?.code||0)))continue
+    const file='Aura-'+name+'.apk'
+    const url=clientReleases+'/download/'+tag+'/'+file
+    const asset=release.assets?.find(a=>a.name===file&&a.browser_download_url===url)
+    if(!asset||!/^sha256:[0-9a-f]{64}$/.test(asset.digest)||!(asset.size>0&&asset.size<=268435456))continue
+    best={name,code:+meta[1],sdk:+meta[2],url,hash:asset.digest.slice(7),size:asset.size}
+  }
+  return best
+}
+async function clientDownload(){
+  const box=el('section',null,'client-download')
+  const info=el('div','正在从 GitHub 查询版本…','client-info')
+  info.setAttribute('role','status')
+  const hint=el('p','在 Android 手机上下载 APK，打开后按系统提示安装。升级时保留原应用，直接覆盖安装。')
+  const link=el('a','下载 APK','client-link')
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.hidden=true
+  const details=el('details')
+  details.hidden=true
+  const digest=el('code')
+  details.append(el('summary','查看 SHA-256'),digest)
+  const check=button('重新检查',clientDownload)
+  check.disabled=true
+  box.append(info,hint,link,details,row(button('返回',adminSettings),check))
+  show('Android 客户端',box)
+  const abort=new AbortController()
+  const timeout=setTimeout(()=>abort.abort(),7000)
+  try{
+    const res=await fetch(clientFeed,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal:abort.signal})
+    if(!res.ok)throw Error()
+    const version=clientVersion(await res.json())
+    if(!version)throw Error()
+    const os=version.sdk===28?'Android 9+':'Android API '+version.sdk+'+'
+    info.replaceChildren(el('strong','Aura '+version.name),el('small',os+' · '+(version.size/1048576).toFixed(1)+' MB · GitHub'))
+    link.href=version.url
+    digest.textContent=version.hash
+    details.hidden=false
+  }catch{
+    info.textContent='暂时无法查询最新版本，可重试或前往 GitHub 查看 Android 发布记录。'
+    link.textContent='查看 Android 发布记录'
+    link.href=clientReleases+'?q=android-v'
+  }finally{
+    clearTimeout(timeout)
+    check.disabled=false
+    link.hidden=false
+  }
+}
+
 async function adminSettings() {
   try {
     const admin=await api('/api/admin')
@@ -213,7 +271,7 @@ async function adminSettings() {
     const back=user.input.form.querySelector('button')
     back.textContent='取消'
     back.onclick=()=>dialog.close()
-    user.input.form.before(row(button('登录与安全',security.settings),button('立即锁定',security.lock)))
+    user.input.form.before(row(button('登录与安全',security.settings),button('立即锁定',security.lock)),row(button('下载 Android 客户端',clientDownload,'client-entry')))
   } catch(err){report(err)}
 }
 
