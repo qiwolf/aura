@@ -132,21 +132,34 @@ async function save(changes, after = () => dialog.close()) {
   } catch(e) {report(e)}
   finally {busy = false;dialog.inert = false}
 }
+const mobileTabs=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:1100px)')
 function switchTo(i) {
+  if(mobileTabs.matches && i===tab && !search.value){
+    align(true)
+    return
+  }
   tab=i
   search.value=''
   page=0
   draw()
 }
-function align() {
+function align(recenter=false) {
   if (!catalog) return
   const active = search.value.trim() ? 1 : tab
   const tabs=nav.querySelectorAll('button')
+  const previous=nav.querySelector('button.active')
   tabs.forEach((b,i)=>{
     b.classList.toggle('active',i===active)
     b.setAttribute('aria-pressed',i===active)
   })
   const selected=tabs[active], marker=nav.firstElementChild
+  if(mobileTabs.matches){
+    // Only move the tab strip. scrollIntoView can move the whole document.
+    const left=selected.offsetLeft+(selected.offsetWidth-nav.clientWidth)/2
+    const animate=previous&&(previous!==selected||recenter)&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+    nav.scrollTo({left,behavior:animate?'smooth':'instant'})
+    return
+  }
   marker.style.width=selected.offsetWidth+'px'
   marker.style.transform='translate('+selected.offsetLeft+'px,'+selected.offsetTop+'px)'
 }
@@ -925,14 +938,80 @@ function showRemoval(name,unstar,remove) {
   show('移除「'+name+'」',el('p','取消常用会保留应用。删除应用会从所有分组和图标夹移除它。'),
     row(button('取消',()=>dialog.close()),button('取消常用',unstar,'primary'),button('删除应用',remove,'danger')))
 }
+function groupPicker({input,label},groups){
+  const box=el('div',null,'group-picker'),list=el('div',null,'group-options')
+  list.id='group-options'
+  list.setAttribute('role','listbox')
+  list.setAttribute('aria-label','可选分组')
+  box.append(label,list)
+  input.autocomplete='off'
+  input.setAttribute('role','combobox')
+  input.setAttribute('aria-controls',list.id)
+  input.setAttribute('aria-autocomplete','list')
+  let active=-1
+  function close(){
+    list.hidden=true
+    active=-1
+    input.setAttribute('aria-expanded','false')
+    input.removeAttribute('aria-activedescendant')
+  }
+  function choose(name){
+    input.value=name
+    close()
+    input.dispatchEvent(new Event('change',{bubbles:true}))
+  }
+  function showGroups(query=''){
+    close()
+    const terms=query.split(/\s+/).map(normalizeTerm).filter(Boolean)
+    const matches=groups.filter(g=>{
+      const text=normalizeTerm(g)
+      return terms.every(t=>inOrder(text,t))
+    })
+    list.replaceChildren()
+    if(!matches.length)return
+    matches.forEach((name,i)=>{
+      const option=el('div',name)
+      option.id=list.id+'-'+i
+      option.setAttribute('role','option')
+      option.setAttribute('aria-selected',String(name===input.value))
+      option.onclick=()=>choose(name)
+      list.append(option)
+    })
+    list.hidden=false
+    list.scrollTop=0
+    input.setAttribute('aria-expanded','true')
+  }
+  close()
+  list.onmousedown=e=>e.preventDefault()
+  input.onfocus=()=>{showGroups();input.select()}
+  input.onclick=()=>{showGroups();input.select()}
+  input.onblur=close
+  input.oninput=()=>showGroups(input.value)
+  input.onkeydown=e=>{
+    if(e.isComposing||e.keyCode===229)return
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault()
+      if(list.hidden)showGroups()
+      const n=list.childElementCount
+      if(!n)return
+      list.children[active]?.classList.remove('active')
+      active=e.key==='ArrowDown'?(active+1)%n:active<=0?n-1:active-1
+      const option=list.children[active]
+      option.classList.add('active')
+      input.setAttribute('aria-activedescendant',option.id)
+      option.scrollIntoView({block:'nearest'})
+    }else if(!list.hidden&&(e.key==='Escape'||e.key==='Enter')){
+      e.preventDefault()
+      if(e.key==='Enter'&&active>=0)choose(list.children[active].textContent)
+      else close()
+    }
+  }
+  return box
+}
 function edit(app={},onComplete,saveDraft) {
-  const availableGroups=saveDraft?labels.slice(2):catalog.groups
+  const availableGroups=saveDraft?[...new Set([...catalog.groups,...labels.slice(2)])]:catalog.groups
   const name=field('名称','name',app.name), group=field('分组','group',app.group || (tab>=2?labels[tab]:availableGroups.includes('应用')?'应用':availableGroups[0]||'应用'))
   name.input.required=group.input.required=true
-  const suggestions=el('datalist')
-  suggestions.id='groups'
-  for(const g of availableGroups) suggestions.append(new Option(g,g))
-  group.input.setAttribute('list','groups')
   const lan=field('内网地址','lan',app.lan,'url'), wan=field('外网地址','wan',app.wan,'url')
   const proxy=field('允许代理','allowProxy',app.allowProxy,'checkbox')
   const proxyFields=[]
@@ -998,7 +1077,7 @@ function edit(app={},onComplete,saveDraft) {
   const remove=app.id && !saveDraft && button('删除',()=>{
     if(confirm('确认删除「'+app.name+'」？'))save({apps:catalog.apps.filter(a=>a.id!==app.id)},onComplete)
   },'danger')
-  form(app.id?'编辑应用':'添加应用',[icons,row(name.label,group.label),suggestions,lan.label,wan.label,...proxyFields,login.panel,description.label,favorite.label],()=>{
+  form(app.id?'编辑应用':'添加应用',[icons,row(name.label,groupPicker(group,availableGroups)),lan.label,wan.label,...proxyFields,login.panel,description.label,favorite.label],()=>{
     if(extract.disabled)return report(new Error('请等待图标提取完成'))
     const value={...app,id:app.id || 'app-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join(''),favorite:favorite.input.checked}
     for(const {input} of [name,group,lan,wan,description,icon,login.method,login.profile])value[input.name]=input.value.trim()
@@ -1070,7 +1149,7 @@ document.onkeydown=e=>{
   if(e.key==='Enter'&&document.activeElement===search){e.preventDefault();$('.app')?.click()}
   if(e.target.closest('nav')&&['ArrowLeft','ArrowRight'].includes(e.key)){
     switchTo((labels.length+tab+(e.key==='ArrowLeft'?-1:1))%labels.length)
-    $('nav .active').focus()
+    $('nav .active').focus({preventScroll:true})
   }else if(pages>1&&document.activeElement!==search&&['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault()
     changePage(page+(e.key==='ArrowLeft'?-1:1))
