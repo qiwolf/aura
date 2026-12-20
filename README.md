@@ -1,10 +1,15 @@
 # Aura
 
+<!-- android-download code=11 -->
+**[Android 最新版 · 国内下载 APK](https://aura.qlf.net.cn/android/Aura-0.1.0-rc11.apk)**　·　[GitHub 备用下载](https://github.com/qiwolf/aura/releases/download/android-v0.1.0-rc11/Aura-0.1.0-rc11.apk)
+
+`0.1.0-rc11` · Android 9 及以上 · [安装与升级](docs/guide.md#android-客户端)
+<!-- /android-download -->
+
 [![Build and release](https://github.com/qiwolf/aura/actions/workflows/release.yml/badge.svg)](https://github.com/qiwolf/aura/actions/workflows/release.yml) · [图文使用教程](docs/guide.md) · [下载发行版](https://github.com/qiwolf/aura/releases) · [开发计划](ROADMAP.md)
 
 Aura 是自托管的 Web 应用导航页。一个 Go 程序包含界面、图标和可选的 Chromium 扩展，不依赖数据库或 Node.js。首次启动为空目录。
 
-- [Android RC10 国内下载](https://aura.qlf.net.cn/android/Aura-0.1.0-rc10.apk) · [GitHub 备用下载](https://github.com/qiwolf/aura/releases/tag/android-v0.1.0-rc10) · [安装、升级与解锁](docs/guide.md#android-客户端)。支持 Android 9 及以上。
 - 手机和平板长按图标即可拖动。支持跨页拖拽、按名称排列、手动换行和图标夹。桌面布局保存在服务器上，电脑和手机共享。
 - 内置 1,710 款软件图标，也可从网站提取高清图标，预览时显示来源和尺寸。
 - 按分组与常用入口浏览，按 `/` 搜索，回车打开，长按搜索结果进入整理模式。右击卡片编辑，右上角管理应用、网段和备份。

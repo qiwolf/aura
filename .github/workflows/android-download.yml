@@ -1,0 +1,37 @@
+name: Android download links
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+  # Reconcile when the domestic mirror was published after the GitHub release.
+  schedule:
+    - cron: '23 */3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-download-links
+  cancel-in-progress: false
+
+jobs:
+  links:
+    if: github.repository == 'qiwolf/aura' && (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'android-v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify and refresh both download links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/android_download.py
+      - name: Publish changed documentation
+        run: |
+          git add -- README.md docs/guide.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh Android APK download links'
+          git push origin HEAD:main
