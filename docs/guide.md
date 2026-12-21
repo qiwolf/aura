@@ -32,10 +32,10 @@ docker logs aura
 
 ## Android 客户端
 
-<!-- android-download code=11 -->
-**[Android 最新版 · 国内下载 APK](https://aura.qlf.net.cn/android/Aura-0.1.0-rc11.apk)**　·　[GitHub 备用下载](https://github.com/qiwolf/aura/releases/download/android-v0.1.0-rc11/Aura-0.1.0-rc11.apk)
+<!-- android-download code=12 -->
+**[Android 最新版 · 国内下载 APK](https://aura.qlf.net.cn/android/Aura-0.1.0-rc12.apk)**　·　[GitHub 备用下载](https://github.com/qiwolf/aura/releases/download/android-v0.1.0-rc12/Aura-0.1.0-rc12.apk)
 
-`0.1.0-rc11` · Android 9 及以上 · SHA-256 `21657686f77292e3a76e1de12cd8c6ae3a1c916af668f43264302efeeb63a06c`
+`0.1.0-rc12` · Android 9 及以上 · SHA-256 `9f18f06ebd5936b6e949dd6b392762ab34246ce4fdb38916cd74e9e31447042c`
 <!-- /android-download -->
 
 安装后需要连接自己的 Aura 服务器并登录。

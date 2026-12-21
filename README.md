@@ -1,9 +1,9 @@
 # Aura
 
-<!-- android-download code=11 -->
-**[Android 最新版 · 国内下载 APK](https://aura.qlf.net.cn/android/Aura-0.1.0-rc11.apk)**　·　[GitHub 备用下载](https://github.com/qiwolf/aura/releases/download/android-v0.1.0-rc11/Aura-0.1.0-rc11.apk)
+<!-- android-download code=12 -->
+**[Android 最新版 · 国内下载 APK](https://aura.qlf.net.cn/android/Aura-0.1.0-rc12.apk)**　·　[GitHub 备用下载](https://github.com/qiwolf/aura/releases/download/android-v0.1.0-rc12/Aura-0.1.0-rc12.apk)
 
-`0.1.0-rc11` · Android 9 及以上 · [安装与升级](docs/guide.md#android-客户端)
+`0.1.0-rc12` · Android 9 及以上 · [安装与升级](docs/guide.md#android-客户端)
 <!-- /android-download -->
 
 [![Build and release](https://github.com/qiwolf/aura/actions/workflows/release.yml/badge.svg)](https://github.com/qiwolf/aura/actions/workflows/release.yml) · [图文使用教程](docs/guide.md) · [下载发行版](https://github.com/qiwolf/aura/releases) · [开发计划](ROADMAP.md)
